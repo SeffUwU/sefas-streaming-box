@@ -2,14 +2,13 @@ import {
   Controller,
   Get,
   Head,
-  Param,
   Request,
   Response,
-  applyDecorators,
+  applyDecorators
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { FastifyReply, FastifyRequest } from 'fastify';
-import path, { normalize, resolve } from 'path';
+import { normalize } from 'path';
 import { FileService } from 'src/files/files.service';
 
 @Controller('stream')
@@ -26,7 +25,7 @@ export class StreamingController {
     const BASE_FOLDER = this.configService.getOrThrow('PUBLIC_FOLDER_LOCATION');
     const options: any = {};
     const sanitizedFilePath = normalize(decodeURIComponent(request.url))
-      .replace('\\api\\stream\\', '')
+      .replace('\\stream\\', '')
       .replace(/^(\.\.(\/|\\|$))+/, '')
       .replace(/\/..\//g, '/');
     const filePath = `${BASE_FOLDER}/${sanitizedFilePath}`;
