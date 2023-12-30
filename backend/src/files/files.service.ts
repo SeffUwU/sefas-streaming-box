@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import * as fsPromises from 'fs/promises';
-import { join, parse, resolve } from 'path';
+import { join, normalize, parse, resolve } from 'path';
 import { BaseFile, ExtendedFile } from './types/types';
 import { ReadStream, StatOptions, Stats, createReadStream } from 'fs';
 import { ConfigService } from '@nestjs/config';
@@ -12,9 +12,9 @@ export class FileService {
     const publicFolder = this.configService.getOrThrow(
       'PUBLIC_FOLDER_LOCATION',
     );
-    return await Promise.all(
-      (await fsPromises.readdir(dir, { withFileTypes: true }))
-        .filter((child) => !child.name.endsWith('.mp4')) // skip non  mp4
+    return (await Promise.all(
+      (await fsPromises.readdir(normalize(dir), { withFileTypes: true }))
+        .filter((child) => child.isDirectory() || child.name.endsWith('.mp4')) // skip non  mp4
         .map(async (child) => {
           const base = parse(child.name).base;
           const path = resolve(dir, child.name).replace(
@@ -29,20 +29,20 @@ export class FileService {
               }
             : { base, path };
         }),
-    );
+    )) as any;
   }
 
   statFile(
     path: string,
     opts?: StatOptions & { bigint?: false },
   ): Promise<Stats> {
-    return fsPromises.stat(path, opts);
+    return fsPromises.stat(normalize(path), opts);
   }
 
   createReadStream(
     path: string,
     opts?: BufferEncoding | fsPromises.CreateReadStreamOptions,
   ): ReadStream {
-    return createReadStream(path, opts);
+    return createReadStream(normalize(path), opts);
   }
 }

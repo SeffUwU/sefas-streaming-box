@@ -1,6 +1,15 @@
-import { Controller, Get, Param, Request, Response } from '@nestjs/common';
+import {
+  Controller,
+  Get,
+  Head,
+  Param,
+  Request,
+  Response,
+  applyDecorators,
+} from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { FastifyReply, FastifyRequest } from 'fastify';
+import path, { normalize, resolve } from 'path';
 import { FileService } from 'src/files/files.service';
 
 @Controller('stream')
@@ -9,16 +18,18 @@ export class StreamingController {
     private readonly fileService: FileService,
     private readonly configService: ConfigService,
   ) {}
-  @Get('/:filePath')
+  @applyDecorators(Head('/*'), Get('/*'))
   async getFile(
     @Request() request: FastifyRequest,
     @Response() reply: FastifyReply,
-    @Param('filePath') filePathParam: string,
   ) {
     const BASE_FOLDER = this.configService.getOrThrow('PUBLIC_FOLDER_LOCATION');
     const options: any = {};
-    const sanitizedFilePath = filePathParam.replace(/..\//g, '');
-    const filePath = `${BASE_FOLDER}/${sanitizedFilePath}.mp4`;
+    const sanitizedFilePath = normalize(decodeURIComponent(request.url))
+      .replace('\\api\\stream\\', '')
+      .replace(/^(\.\.(\/|\\|$))+/, '')
+      .replace(/\/..\//g, '/');
+    const filePath = `${BASE_FOLDER}/${sanitizedFilePath}`;
     const range = request.headers.range;
 
     let start, end;
