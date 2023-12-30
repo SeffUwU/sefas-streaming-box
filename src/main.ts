@@ -14,6 +14,7 @@ async function bootstrap() {
       // http2: true,
     }),
   );
+  app.setGlobalPrefix('api');
   await app.listen(3000);
 }
 bootstrap();

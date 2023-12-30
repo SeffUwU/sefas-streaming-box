@@ -1,10 +1,15 @@
 import { Module } from '@nestjs/common';
-import { AppController } from './app.controller';
-import { AppService } from './app.service';
+import { ConfigModule } from '@nestjs/config';
+import { FileModule } from './files/files.module';
+import { StreamingModule } from './streaming/streaming.module';
 
 @Module({
-  imports: [],
-  controllers: [AppController],
-  providers: [AppService],
+  imports: [
+    ConfigModule.forRoot({ envFilePath: '.env', isGlobal: true }),
+    FileModule,
+    StreamingModule,
+  ],
+  controllers: [],
+  providers: [],
 })
 export class AppModule {}
