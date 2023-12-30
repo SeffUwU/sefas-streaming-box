@@ -18,11 +18,7 @@
 </script>
 
 <div class="flex flex-col gap-2 mt-2">
-	<a
-		href="/"
-		class="text-3xl font-bold bg-gray-100 h-12 flex items-center w-48 rounded-lg justify-center pr-1 hover:text-blue-400"
-		>GO BACK</a
-	>
+	<a href="/" class="btn btn-outline btn-primary mt-2 w-[900px] text-xl justify-start">GO BACK</a>
 
 	{#if deriveFileList?.children}
 		{#each deriveFileList.children as file}

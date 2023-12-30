@@ -1,6 +1,7 @@
 import { NestFactory } from '@nestjs/core';
 import { AppModule } from './app.module';
 import { FastifyAdapter } from '@nestjs/platform-fastify';
+import { TokenGuard } from './guards/TokenGuard';
 const certOptions = {
   // cert: fs.readFileSync(`C:/Certbot/live/${host}/fullchain.pem`, "utf-8"),
   // key: fs.readFileSync(`C:/Certbot/live/${host}/privkey.pem`, "utf-8"),

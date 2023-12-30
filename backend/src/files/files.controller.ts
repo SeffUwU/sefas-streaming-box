@@ -1,9 +1,9 @@
-import { Controller, Get, Param, Request, Response } from '@nestjs/common';
-import { FileService } from './files.service';
+import { Controller, Get, UseGuards } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import { get } from 'http';
-import { FastifyReply, FastifyRequest } from 'fastify';
+import { TokenGuard } from 'src/guards/TokenGuard';
+import { FileService } from './files.service';
 
+@UseGuards(TokenGuard)
 @Controller('files')
 export class FileController {
   constructor(
