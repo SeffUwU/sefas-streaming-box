@@ -1,10 +1,11 @@
 const CPU_OVERRIDE = 4;
-const PORT = 8000;
+const PORT = 8001;
 const BASE_FOLDER = "C:/shared/videos";
 const host = "sefa.fun";
 const hostLink = "sefa.fun/api";
 const pass = "PNTXAFaWGhygA3AtNWFTHzBXmnJHd4Rx";
 const fs = require("fs");
+const fsPromises = require("fs/promises");
 
 const certOptions = {
   cert: fs.readFileSync(`C:/Certbot/live/${host}/fullchain.pem`, "utf-8"),
@@ -98,7 +99,7 @@ if (cluster.isPrimary) {
     );
   });
   const getNHeadHandler = async (request, reply) => {
-    const BASE_FOLDER = this.configService.getOrThrow("PUBLIC_FOLDER_LOCATION");
+    const BASE_FOLDER = "";
     const options = {};
     const sanitizedFilePath = normalize(decodeURIComponent(request.url))
       .replace("\\stream\\", "")
@@ -129,7 +130,7 @@ if (cluster.isPrimary) {
 
     reply.header("Content-Type", "video/mp4");
 
-    const stat = await this.fileService.statFile(filePath).catch(() => {
+    const stat = await fsPromises.statFile(filePath).catch(() => {
       return null;
     });
 
@@ -171,7 +172,7 @@ if (cluster.isPrimary) {
           .header("Accept-Ranges", "bytes");
       }
 
-      const fileStream = this.fileService.createReadStream(filePath, {
+      const fileStream = fs.createReadStream(filePath, {
         start,
         end,
       });
