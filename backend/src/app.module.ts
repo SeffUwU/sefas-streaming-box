@@ -7,7 +7,6 @@ import { StreamingModule } from './streaming/streaming.module';
   imports: [
     ConfigModule.forRoot({ envFilePath: '.env', isGlobal: true }),
     FileModule,
-    StreamingModule,
   ],
   controllers: [],
   providers: [],
