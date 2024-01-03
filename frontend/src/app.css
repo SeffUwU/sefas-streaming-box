@@ -11,3 +11,8 @@
 	font-family: 'Inter', 'Fira Sans', 'Helvetica Neue', 'Helvetica', sans-serif;
 	@apply font-semibold;
 }
+
+html,
+body {
+	@apply overflow-x-hidden md:overflow-x-auto;
+}

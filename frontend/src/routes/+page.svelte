@@ -8,7 +8,7 @@
 	fileList.subscribe((v) => (files = v));
 </script>
 
-<div class="flex flex-col gap-2 mt-2">
+<div class="flex flex-col gap-2 mt-2 overflow-x-hidden">
 	{#each files as file}
 		<ListFile name={file.base} path={file.path} isDirectory={!!file?.children} />
 	{/each}
