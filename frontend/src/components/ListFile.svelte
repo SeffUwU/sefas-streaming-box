@@ -4,13 +4,14 @@
 	export let name: string;
 	export let path: string;
 	export let isDirectory: boolean;
+	export let parent: string | undefined;
 	const copyUrlFn = () => {
 		navigator.clipboard.writeText(
 			`${PUBLIC_API_URL}/stream/${path.replace('%%BASE_FOLDER%%\\', '')}`
 		);
 	};
 	const goFolder = () => {
-		goto(`/f/${name}`);
+		goto(`/f/${parent ? `${parent}/` : ''}${name}`);
 	};
 </script>
 
