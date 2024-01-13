@@ -37,3 +37,5 @@ backend/dist
 
 # 
 **/.env
+
+pgdata

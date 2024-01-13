@@ -2,7 +2,9 @@ import { Controller, Get, UseGuards } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { TokenGuard } from 'src/guards/TokenGuard';
 import { FileService } from './files.service';
+import { ApiTags } from '@nestjs/swagger';
 
+@ApiTags('Files')
 @UseGuards(TokenGuard)
 @Controller('files')
 export class FileController {

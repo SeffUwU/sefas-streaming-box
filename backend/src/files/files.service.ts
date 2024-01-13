@@ -45,4 +45,8 @@ export class FileService {
   ): ReadStream {
     return createReadStream(normalize(path), opts);
   }
+
+  appendToFile(path: string, chunk: Buffer) {
+    return fsPromises.appendFile(path, chunk);
+  }
 }

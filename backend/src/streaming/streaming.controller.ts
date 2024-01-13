@@ -4,13 +4,15 @@ import {
   Head,
   Request,
   Response,
-  applyDecorators
+  applyDecorators,
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
+import { ApiTags } from '@nestjs/swagger';
 import { FastifyReply, FastifyRequest } from 'fastify';
 import { normalize } from 'path';
 import { FileService } from 'src/files/files.service';
 
+@ApiTags('Streaming')
 @Controller('stream')
 export class StreamingController {
   constructor(

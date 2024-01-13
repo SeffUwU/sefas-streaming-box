@@ -1,13 +1,24 @@
 import { Module } from '@nestjs/common';
-import { ConfigModule } from '@nestjs/config';
+import { ConfigModule, ConfigService } from '@nestjs/config';
+import { TypeOrmModule } from '@nestjs/typeorm';
+import { typeOrmConfigFactory } from './consts/typeormConfig';
 import { FileModule } from './files/files.module';
 import { StreamingModule } from './streaming/streaming.module';
+import { AuthModule } from './auth/auth.module';
+import { UploadingModule } from './uploading/uploading.module';
 
 @Module({
   imports: [
     ConfigModule.forRoot({ envFilePath: '.env', isGlobal: true }),
+    TypeOrmModule.forRootAsync({
+      imports: [ConfigModule],
+      inject: [ConfigService],
+      useFactory: typeOrmConfigFactory,
+    }),
+    AuthModule,
     FileModule,
-    StreamingModule
+    StreamingModule,
+    UploadingModule,
   ],
   controllers: [],
   providers: [],

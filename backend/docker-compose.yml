@@ -1,0 +1,25 @@
+version: '3.7'
+services:
+  streaming_db:
+    image: postgres
+    container_name: streaming_db
+    env_file:
+      - .env
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    volumes:
+      - ../pgdata:/var/lib/postgresql/data
+    ports:
+      - '5432:5432'
+  dbadmin:
+    depends_on:
+      - streaming_db
+    image: dpage/pgadmin4
+    restart: always
+    environment:
+      PGADMIN_DEFAULT_EMAIL: 'admin@admin.com'
+      PGADMIN_DEFAULT_PASSWORD: ${POSTGRES_PASSWORD}
+    ports:
+      - '16543:80'
