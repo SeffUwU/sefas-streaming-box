@@ -10,7 +10,8 @@
 		"sourceMap": true,
 		"strict": true,
 		"moduleResolution": "bundler",
-		"include": ["../backend/**/types/**.ts"]
+		"include": ["../backend/**/types/**.ts"],
+		"typeRoots": ["node_modules/@types", "../backend/**/types/**.ts"]
 	}
 	// Path aliases are handled by https://kit.svelte.dev/docs/configuration#alias
 	//

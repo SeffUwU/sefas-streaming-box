@@ -44,7 +44,9 @@ async function bootstrap() {
   app.useGlobalFilters(new GlobalExceptionFilter());
   app.useGlobalPipes(new ValidationPipe());
   app.enableCors({
-    origin: '*',
+    origin: process.env.ALLOWED_ORIGIN,
+    credentials: true,
+    exposedHeaders: 'Set-Cookie',
   });
 
   if (IS_DEV) {

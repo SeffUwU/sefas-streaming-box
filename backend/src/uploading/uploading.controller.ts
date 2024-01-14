@@ -3,7 +3,14 @@ import {
   MemoryStorageFile,
   UploadedFile,
 } from '@blazity/nest-file-fastify';
-import { Body, Controller, Param, Post, UseInterceptors } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Param,
+  ParseUUIDPipe,
+  Post,
+  UseInterceptors,
+} from '@nestjs/common';
 import {
   ApiBearerAuth,
   ApiConsumes,
@@ -13,10 +20,8 @@ import {
   OmitType,
 } from '@nestjs/swagger';
 import { AuthGuard } from 'src/decorators/authGuard.decorator';
-import {
-  TokenPayload,
-  TokenPayloadType,
-} from 'src/decorators/tokenPayload.decorator';
+import { TokenPayload } from 'src/decorators/tokenPayload.decorator';
+import { TokenPayloadType } from 'src/decorators/types/tokenPayload.type';
 import { ContinueUploadDto, UploadDto } from './dto/upload.dto';
 import { UploadedVideo } from './entities/uploadedVideo.entity';
 import { UploadingService } from './uploading.service';
@@ -58,7 +63,7 @@ export class UploadingController {
   })
   @Post('continue/:id')
   async continueUpload(
-    @Param() id: string,
+    @Param('id', new ParseUUIDPipe()) id: string,
     @UploadedFile('chunk') chunk: MemoryStorageFile,
     @Body() _body: ContinueUploadDto,
     @TokenPayload() tokenPayload: TokenPayloadType,

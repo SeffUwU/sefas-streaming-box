@@ -1,24 +1,22 @@
 import { writable, type Writable } from 'svelte/store';
 import { type BaseFile, type ExtendedFile } from '../../../backend/src/files/types/types';
-import { browser } from '$app/environment';
+import { type TokenPayloadType } from '../../../backend/src/decorators/types/tokenPayload.type';
 import { getFileList } from '../axios/getFileList';
-import axios from 'axios';
+import {
+	createIndexedDBStorage,
+	persist,
+	persistBrowserSession
+} from '@macfja/svelte-persistent-store';
+import { toast } from '@zerodevx/svelte-toast';
+// cleanup toasts;
+toast.pop(0);
 
 export const fileList: Writable<(BaseFile | ExtendedFile)[]> = writable([]);
-getFileList();
 
-let timer: NodeJS.Timeout;
+export const jwt = persist(writable<string | null>(null), createIndexedDBStorage(), 'jwt');
+export const userData = persistBrowserSession<TokenPayloadType | null>(writable(null), 'userData');
 
-const debounce = (cb: any, t: number) => {
-	clearTimeout(timer);
-	timer = setTimeout(cb, t);
-};
-
-const storedAPiKey = !browser ? '' : localStorage.getItem('token');
-export const apiKey: Writable<string> = writable(storedAPiKey || '');
-
-apiKey.subscribe((newToken) => {
-	if (!browser) return;
-	localStorage.setItem('token', newToken);
-	debounce(getFileList, 750);
-});
+export function onLogoutCleanup() {
+	jwt.set(null);
+	userData.set(null);
+}

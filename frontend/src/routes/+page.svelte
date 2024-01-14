@@ -1,15 +1,18 @@
 <script lang="ts">
-	import { type BaseFile, type ExtendedFile } from '../types';
+	import { getFileList } from '../axios/getFileList';
 	import ListFile from '../components/ListFile.svelte';
 	import { fileList } from '../store/store';
+	import { jwt } from './../store/store';
 
-	let files: (BaseFile | ExtendedFile)[] = [];
-
-	fileList.subscribe((v) => (files = v));
+	$: {
+		if ($jwt && !$fileList.length) {
+			getFileList();
+		}
+	}
 </script>
 
 <div class="flex flex-col gap-2 mt-2 overflow-x-hidden">
-	{#each files as file}
+	{#each $fileList as file}
 		<ListFile name={file.base} path={file.path} isDirectory={!!file?.children} />
 	{/each}
 </div>

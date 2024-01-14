@@ -1,12 +1,10 @@
 import { ExecutionContext, createParamDecorator } from '@nestjs/common';
-import { User } from 'src/auth/entities/user';
+import { TokenPayloadType } from './types/tokenPayload.type';
 
 export const TokenPayload = createParamDecorator(
-  (data: unknown, ctx: ExecutionContext) => {
+  (_: unknown, ctx: ExecutionContext) => {
     const request = ctx.switchToHttp().getRequest();
 
-    return request.user as Pick<User, 'id' | 'accessKey' | 'handle'>;
+    return request.user as TokenPayloadType;
   },
 );
-
-export type TokenPayloadType = Pick<User, 'id' | 'accessKey' | 'handle'>;

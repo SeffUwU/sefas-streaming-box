@@ -1,18 +1,19 @@
+import { MemoryStorageFile } from '@blazity/nest-file-fastify';
 import {
   ConflictException,
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
-import { Repository } from 'typeorm';
-import { UploadedVideo } from './entities/uploadedVideo.entity';
-import { InjectRepository } from '@nestjs/typeorm';
-import { User } from 'src/auth/entities/user';
-import { MemoryStorageFile } from '@blazity/nest-file-fastify';
-import { createHash } from 'crypto';
-import { UploadDto } from './dto/upload.dto';
-import { FileService } from 'src/files/files.service';
-import { TokenPayloadType } from 'src/decorators/tokenPayload.decorator';
 import { ConfigService } from '@nestjs/config';
+import { InjectRepository } from '@nestjs/typeorm';
+import { createHash } from 'crypto';
+import * as mime from 'mime-types';
+import { User } from 'src/auth/entities/user';
+import { TokenPayloadType } from 'src/decorators/types/tokenPayload.type';
+import { FileService } from 'src/files/files.service';
+import { Repository } from 'typeorm';
+import { UploadDto } from './dto/upload.dto';
+import { UploadedVideo } from './entities/uploadedVideo.entity';
 import { UploadedVideoStatusEnum } from './enums/uploaded.enums';
 
 @Injectable()
@@ -47,13 +48,17 @@ export class UploadingService {
     const createdUpload = await this.uploadingVideoRepository
       .create({
         ...body,
+        filename: body.name, // temp
         userId: tokenPayload.id,
         hash,
       })
       .save();
+    const extension = mime.extension(createdUpload?.mimeType);
 
     await this.fileService.appendToFile(
-      `${this.publicFolder}/${tokenPayload.handle}/${createdUpload.id}`,
+      `${this.publicFolder}/${tokenPayload.handle}/${createdUpload.id}${
+        extension ? `.${extension}` : ''
+      }`,
       chunk.buffer,
     );
 
@@ -70,21 +75,24 @@ export class UploadingService {
     if (!foundUpload) {
       throw new NotFoundException('Upload not found');
     }
-
-    foundUpload.currentChunk += 1;
+    const nextChunk = foundUpload.currentChunk + 1;
+    foundUpload.currentChunk = nextChunk;
 
     if (foundUpload.currentChunk > foundUpload.chunks) {
       throw new ConflictException('File has been fully uploaded.');
     }
 
-    if (foundUpload.currentChunk === foundUpload.chunks) {
+    if (nextChunk === foundUpload.chunks) {
       foundUpload.status = UploadedVideoStatusEnum.DONE;
     }
 
     await foundUpload.save();
+    const extension = mime.extension(foundUpload?.mimeType);
 
     await this.fileService.appendToFile(
-      `${this.publicFolder}/${tokenPayload.handle}/${foundUpload.id}`,
+      `${this.publicFolder}/${tokenPayload.handle}/${foundUpload.id}${
+        extension ? `.${extension}` : ''
+      }`,
       chunk.buffer,
     );
 

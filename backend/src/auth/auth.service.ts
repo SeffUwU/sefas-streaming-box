@@ -1,10 +1,15 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import {
+  Injectable,
+  NotFoundException,
+  UnauthorizedException,
+} from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { JwtService } from '@nestjs/jwt';
 import { InjectRepository } from '@nestjs/typeorm';
 import { omit } from 'lodash';
 import { Repository } from 'typeorm';
 import { User } from './entities/user';
+import { TokenPayloadType } from 'src/decorators/types/tokenPayload.type';
 
 @Injectable()
 export class AuthService {
@@ -62,5 +67,30 @@ export class AuthService {
       .save();
 
     return { ...omit(createdUser, 'id') };
+  }
+
+  async getSelf(tokenPayload: TokenPayloadType) {
+    const foundUser = await this.userRepository.findOneBy({
+      id: tokenPayload.id,
+    });
+
+    return omit(foundUser, 'accessKey');
+  }
+
+  async refresh(refreshToken: string) {
+    if (!refreshToken) {
+      throw new UnauthorizedException(
+        'Refresh token is not present in headers',
+      );
+    }
+
+    const payload: TokenPayloadType = await this.verify(refreshToken).catch(
+      () => {
+        throw new UnauthorizedException('Refresh token invalid');
+      },
+    );
+    const { handle, id } = payload;
+
+    return this.signPayload({ handle, id });
   }
 }

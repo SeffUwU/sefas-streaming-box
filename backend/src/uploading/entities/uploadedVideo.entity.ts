@@ -79,6 +79,13 @@ export class UploadedVideo extends ExtendedBaseEntity {
   size: number; // bytes
 
   @ApiProperty({
+    description: 'File extension',
+    example: 'video/mp4', // 5MB
+  })
+  @Column({ nullable: true })
+  mimeType: string; // bytes
+
+  @ApiProperty({
     description: 'Uploader',
     example: OmitType(User, ['accessKey']),
   })

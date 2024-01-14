@@ -7,6 +7,7 @@ export class UploadDto extends PickType(UploadedVideo, [
   'size',
   'chunks',
   'name',
+  'mimeType',
 ]) {
   @ApiProperty({ type: 'string', format: 'binary' })
   chunk: any;

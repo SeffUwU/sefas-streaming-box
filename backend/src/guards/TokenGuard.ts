@@ -20,7 +20,7 @@ export class TokenGuard implements CanActivate {
       !req.headers.authorization ||
       req.headers.authorization !== this.configService.get('API_ACCESS_TOKEN')
     ) {
-      throw new UnauthorizedException('No auth token supplied');
+      throw new UnauthorizedException('Authorization token is missing');
     }
 
     return true;

@@ -2,7 +2,13 @@ import { Injectable } from '@nestjs/common';
 import * as fsPromises from 'fs/promises';
 import { join, normalize, parse, resolve } from 'path';
 import { BaseFile, ExtendedFile } from './types/types';
-import { ReadStream, StatOptions, Stats, createReadStream } from 'fs';
+import {
+  ReadStream,
+  StatOptions,
+  Stats,
+  constants,
+  createReadStream,
+} from 'fs';
 import { ConfigService } from '@nestjs/config';
 
 @Injectable()
@@ -46,7 +52,15 @@ export class FileService {
     return createReadStream(normalize(path), opts);
   }
 
-  appendToFile(path: string, chunk: Buffer) {
-    return fsPromises.appendFile(path, chunk);
+  async appendToFile(path: string, chunk: Buffer) {
+    try {
+      await fsPromises.access(path, constants.F_OK);
+      await fsPromises.appendFile(path, chunk);
+    } catch {
+      const split = path.split('/');
+      const newPath = path.replace(`/${split[split.length - 1]}`, '');
+      await fsPromises.mkdir(newPath, { recursive: true });
+      await fsPromises.writeFile(path, chunk, {});
+    }
   }
 }
