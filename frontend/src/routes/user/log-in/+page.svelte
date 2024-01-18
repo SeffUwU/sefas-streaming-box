@@ -34,6 +34,8 @@
 		<input
 			id="apiKey"
 			class="input input-bordered input-primary bg-primary/5 text-gray-50 text-md h-10 w-full max-w-full !outline-none"
+			name="username"
+			placeholder="handle"
 			bind:value={handle}
 		/>
 	</label>
@@ -44,6 +46,9 @@
 		<input
 			id="apiKey"
 			class="input input-bordered input-primary bg-primary/5 text-gray-50 text-md h-10 w-full max-w-full !outline-none"
+			placeholder="accessKey"
+			name="password"
+			type="password"
 			bind:value={accessKey}
 		/>
 	</label>
