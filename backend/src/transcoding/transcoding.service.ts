@@ -44,7 +44,10 @@ export class TranscodingService {
   }
 
   async addToQueue(id: string, tokenPayload: TokenPayloadType) {
-    this.queue.push(`${id}${this.separator}${tokenPayload.handle}`);
+    const foundVideo = await this.uploadingVideoRepository.findOne({where: {id}, relations: ['user']})
+    
+    this.queue.push(`${id}${this.separator}${foundVideo.user.handle}`);
+
     await this.uploadingVideoRepository.update(
       { id },
       { transcodedStatus: TranscodedStatusEnum.IN_PROGRESS },
