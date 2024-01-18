@@ -6,6 +6,7 @@ import { FileModule } from './files/files.module';
 import { StreamingModule } from './streaming/streaming.module';
 import { AuthModule } from './auth/auth.module';
 import { UploadingModule } from './uploading/uploading.module';
+import { TranscodingModule } from './transcoding/transcoding.module';
 
 @Module({
   imports: [
@@ -19,6 +20,7 @@ import { UploadingModule } from './uploading/uploading.module';
     FileModule,
     StreamingModule,
     UploadingModule,
+    TranscodingModule,
   ],
   controllers: [],
   providers: [],

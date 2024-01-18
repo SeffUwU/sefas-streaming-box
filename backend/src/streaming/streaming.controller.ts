@@ -32,7 +32,6 @@ export class StreamingController {
       .replace(/\/..\//g, '/');
     const filePath = `${BASE_FOLDER}/${sanitizedFilePath}`;
     const range = request.headers.range;
-
     let start, end;
 
     if (range) {

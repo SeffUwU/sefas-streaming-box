@@ -1,28 +1,68 @@
 <script lang="ts">
-	import { goto } from '$app/navigation';
 	import { PUBLIC_API_URL } from '$env/static/public';
-	export let name: string;
-	export let path: string;
-	export let isDirectory: boolean;
-	export let parent: string = null;
+	import { getFileList } from '@/axios/getFileList';
+	import { updateQueueLength } from '@/axios/getQueueLength';
+	import { APIClient } from '@/axios/upstream';
+	import { statusColorMap } from '@/const/consts';
+	import errorToast from '@/toastHelpers/errorToast';
+	import type { UploadedVideo } from '@/types/types';
+	import { toast } from '@zerodevx/svelte-toast';
+	import MdDeleteForever from 'svelte-icons/md/MdDeleteForever.svelte';
+	import { TranscodedStatusEnum, UploadedVideoStatusEnum } from '../enums/enums';
+
+	export let onDeleteBtnFn: (id: string, name: string) => () => void;
+	export let data: UploadedVideo;
+	export let status: TranscodedStatusEnum = data.transcodedStatus;
+
+	let title = data.name;
+
 	const copyUrlFn = () => {
-		const temp = name;
-		name = 'Copied!';
+		if (status === TranscodedStatusEnum.IN_PROGRESS) {
+			errorToast('Cannot copy video URL until video is finished transcoding.');
+			return;
+		}
+		const temp = title;
+		title = 'Copied!';
+
 		setTimeout(() => {
-			name = temp;
+			title = temp;
 		}, 500);
+
 		navigator.clipboard.writeText(
-			`${PUBLIC_API_URL}/stream/${path.replace('%%BASE_FOLDER%%\\', '')}`
+			`${PUBLIC_API_URL}/stream/${data.user.handle}/${data.id}.${data.mimeType?.split('/').pop()}`
 		);
 	};
-	const goFolder = () => {
-		goto(`/f/${parent ? `${parent}/` : ''}${name}`);
+
+	const addConvertQueue = async () => {
+		if (data.status === UploadedVideoStatusEnum.IN_PROGRESS) {
+			errorToast(
+				'Video is not finished uploading. Finish uploading this file before trying to convert it.'
+			);
+			return;
+		}
+		await APIClient.post(`/transcode/${data.id}`);
+		toast.push('Added video to queue.');
+		updateQueueLength();
+		getFileList();
 	};
 </script>
 
-<button
-	class="btn btn-block mt-2 text-md md:text-xl text-left justify-start overflow-ellipsis line-clamp-1 whitespace-nowrap truncate"
-	on:click={isDirectory ? goFolder : copyUrlFn}
->
-	{name}
-</button>
+<div class="flex overflow-hidden">
+	<button
+		class="btn flex-1 mt-2 text-md md:text-xl text-left justify-start overflow-ellipsis line-clamp-1 whitespace-nowrap flex flex-nowrap no-animation"
+		on:click={copyUrlFn}
+	>
+		<div class={`p-1.5 ${statusColorMap[status]} border-2 border-gray-100 rounded-full `}></div>
+		{title}
+	</button>
+	{#if data.transcodedStatus !== TranscodedStatusEnum.IN_PROGRESS}
+		<button
+			class="btn btn-bloc mt-2 ml-2 hover:text-red-400"
+			on:click={onDeleteBtnFn(data.id, data.name)}
+			><div class="w-8 h-8"><MdDeleteForever /></div>
+		</button>
+	{/if}
+	{#if data.transcodedStatus === TranscodedStatusEnum.NOT_TRANSCODED}
+		<button class="btn btn-bloc mt-2 ml-2" on:click={addConvertQueue}> CONVERT </button>
+	{/if}
+</div>

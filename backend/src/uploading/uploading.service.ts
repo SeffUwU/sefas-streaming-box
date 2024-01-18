@@ -7,14 +7,17 @@ import {
 import { ConfigService } from '@nestjs/config';
 import { InjectRepository } from '@nestjs/typeorm';
 import { createHash } from 'crypto';
-import * as mime from 'mime-types';
+import { groupBy } from 'lodash';
 import { User } from 'src/auth/entities/user';
 import { TokenPayloadType } from 'src/decorators/types/tokenPayload.type';
 import { FileService } from 'src/files/files.service';
 import { Repository } from 'typeorm';
 import { UploadDto } from './dto/upload.dto';
 import { UploadedVideo } from './entities/uploadedVideo.entity';
-import { UploadedVideoStatusEnum } from './enums/uploaded.enums';
+import {
+  TranscodedStatusEnum,
+  UploadedVideoStatusEnum,
+} from './enums/uploaded.enums';
 
 @Injectable()
 export class UploadingService {
@@ -45,15 +48,19 @@ export class UploadingService {
       return foundUpload;
     }
 
+    const extension = body?.mimeType.split('/').pop();
     const createdUpload = await this.uploadingVideoRepository
       .create({
         ...body,
         filename: body.name, // temp
         userId: tokenPayload.id,
+        transcodedStatus:
+          extension === 'mp4'
+            ? TranscodedStatusEnum.TRANSCODED
+            : TranscodedStatusEnum.NOT_TRANSCODED,
         hash,
       })
       .save();
-    const extension = mime.extension(createdUpload?.mimeType);
 
     await this.fileService.appendToFile(
       `${this.publicFolder}/${tokenPayload.handle}/${createdUpload.id}${
@@ -87,7 +94,7 @@ export class UploadingService {
     }
 
     await foundUpload.save();
-    const extension = mime.extension(foundUpload?.mimeType);
+    const extension = foundUpload?.mimeType.split('/').pop();
 
     await this.fileService.appendToFile(
       `${this.publicFolder}/${tokenPayload.handle}/${foundUpload.id}${
@@ -97,5 +104,18 @@ export class UploadingService {
     );
 
     return foundUpload;
+  }
+
+  async getAll(tokenPayload: TokenPayloadType) {
+    const foundVideos = await this.uploadingVideoRepository.find({
+      ...(tokenPayload.role === 'USER' && {
+        where: {
+          user: { handle: tokenPayload.handle },
+        },
+      }),
+      relations: ['user'],
+    });
+
+    return groupBy(foundVideos, 'user.handle');
   }
 }

@@ -1,18 +1,14 @@
 <script lang="ts">
-	import { getFileList } from '../axios/getFileList';
-	import ListFile from '../components/ListFile.svelte';
-	import { fileList } from '../store/store';
-	import { jwt } from './../store/store';
-
-	$: {
-		if ($jwt && !$fileList.length) {
-			getFileList();
-		}
-	}
+	import UserLink from '@/components/UserLink.svelte';
+	import { videoList } from '../store/store';
 </script>
 
-<div class="flex flex-col gap-2 mt-2 overflow-x-hidden">
-	{#each $fileList as file}
-		<ListFile name={file.base} path={file.path} isDirectory={!!file?.children} />
+<svelte:head>
+	<title>Sefa's streaming box</title>
+</svelte:head>
+
+{#if videoList}
+	{#each Object.keys($videoList || {}) as key}
+		<UserLink href={`user/${key}/videos`} title={key} />
 	{/each}
-</div>
+{/if}

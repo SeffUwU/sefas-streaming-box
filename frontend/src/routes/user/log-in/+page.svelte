@@ -3,7 +3,8 @@
 	import { toast } from '@zerodevx/svelte-toast';
 	import { APIClient } from './../../../axios/upstream';
 	import { jwt } from '../../../store/store';
-	let [handle, accessKey] = ['seffa', 'QXtTJkwFvX8NJscj6nLCtxOIwONmbJwkhs4B2QOCc6yQZh0wAj'];
+	let handle = '';
+	let accessKey = '';
 
 	async function handleLogin() {
 		const response = await APIClient.post<{ accessToken: string }>(
@@ -20,6 +21,10 @@
 		goto('/');
 	}
 </script>
+
+<svelte:head>
+	<title>Login</title>
+</svelte:head>
 
 <div class="bg-primary/5 border border-primary/50 w-96 ml-4 mt-4 rounded-sm p-2">
 	<label class="form-control w-full">

@@ -6,6 +6,7 @@ import {
 import {
   Body,
   Controller,
+  Get,
   Param,
   ParseUUIDPipe,
   Post,
@@ -69,5 +70,10 @@ export class UploadingController {
     @TokenPayload() tokenPayload: TokenPayloadType,
   ) {
     return this.uploadingService.continueUpload(chunk, id, tokenPayload);
+  }
+
+  @Get('all')
+  async getAll(@TokenPayload() tokenPayload: TokenPayloadType) {
+    return this.uploadingService.getAll(tokenPayload);
   }
 }

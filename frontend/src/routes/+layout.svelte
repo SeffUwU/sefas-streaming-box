@@ -1,43 +1,65 @@
 <script lang="ts">
-	import { SvelteToast, toast } from '@zerodevx/svelte-toast';
+	import { getFileList } from '@/axios/getFileList';
+	import { updateQueueLength } from '@/axios/getQueueLength';
+	import { SvelteToast } from '@zerodevx/svelte-toast';
+	import { onMount } from 'svelte';
 	import '../app.css';
 	import { type TokenPayloadType } from './../../../backend/src/decorators/types/tokenPayload.type';
 	import { APIClient } from './../axios/upstream';
-	import { userData, onLogoutCleanup } from './../store/store';
-	toast.pop(0);
+	import {
+		jwt,
+		onLogoutCleanup,
+		transcodingQueueLength,
+		userData,
+		videoList
+	} from './../store/store';
 
-	let shouldRenderButtons = !!$userData;
+	$: shouldRenderButtons = !!$userData;
 	$: {
-		if ($userData === null) {
-			console.log($userData);
+		if (!$userData && $jwt) {
 			APIClient.get<TokenPayloadType>('usr-auth/self').then(({ data }) => {
 				userData.set(data);
 			});
 		}
+		if ($jwt && !$videoList) {
+			getFileList();
+			updateQueueLength();
+		}
 	}
+	onMount(() => {
+		setInterval(() => {
+			updateQueueLength();
+			getFileList();
+		}, 15000);
+	});
 </script>
 
 <SvelteToast />
 <div
-	class="w-full md:h-16 bg-primary/5 border-b border-solid border-primary/50 flex flex-col md:flex-row items-center justify-between py-2"
+	class="w-full md:h-16 bg-primary/5 border-b border-solid border-primary/50 flex flex-col-reverse md:flex-row items-center justify-between py-2"
 >
 	<div class="flex flex-col md:flex-row items-center">
 		<h1
-			class="text-3xl tracking-tight font-semibold ml-6 text-gray-50 hover:text-gray-200 uppercase"
+			class="text-3xl tracking-tight font-semibold ml-6 hidden md:block text-gray-50 hover:text-gray-200 uppercase"
 		>
 			<a href="/">sefa's streaming box</a>
 		</h1>
-		<div class="divider divider-vertical md:divider-horizontal hidden md:flex"></div>
 		{#if shouldRenderButtons}
-			<a class="btn mr-4 text-sm font-extrabold hidden md:flex !h-2" href="/files/upload"
-				>Upload file</a
+			<div class="divider divider-vertical md:divider-horizontal hidden md:flex"></div>
+			<a
+				class="btn text-sm font-extrabold w-full md:w-auto mt-2 mb-2 md:mt-0 md:mb-0 !h-2"
+				href="/files/upload">Upload file</a
 			>
+			<div class="divider divider-vertical md:divider-horizontal hidden md:flex"></div>
+			<a href="/faq" class="text-blue-300">F.A.Q</a>
+			<div class="divider divider-vertical md:divider-horizontal hidden md:flex"></div>
+			<h1>FILES IN QUEUE: <span class="text-green-300">{$transcodingQueueLength}</span></h1>
 		{/if}
 	</div>
 	{#if !shouldRenderButtons}
-		<a class="btn mr-4 text-sm font-extrabold hidden md:flex !h-2" href="/user/log-in">LOGIN</a>
+		<a class="btn md:mr-4 text-sm font-extrabold !h-2 no-animation" href="/user/log-in">LOGIN</a>
 	{:else}
-		<button class="btn mr-4 text-sm font-extrabold hidden md:flex !h-2" on:click={onLogoutCleanup}
+		<button class="btn md:mr-4 text-sm font-extrabold !h-2 no-animation" on:click={onLogoutCleanup}
 			>LOGOUT</button
 		>
 	{/if}

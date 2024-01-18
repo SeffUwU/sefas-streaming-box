@@ -1,5 +1,12 @@
 export enum UploadedVideoStatusEnum {
-  FAILED,
-  DONE,
-  IN_PROGRESS,
+  FAILED = 'FAILED',
+  DONE = 'DONE',
+  IN_PROGRESS = 'IN_PROGRESS',
+}
+
+export enum TranscodedStatusEnum {
+  NOT_TRANSCODED = 'NOT_TRANSCODED',
+  IN_PROGRESS = 'IN_PROGRESS',
+  TRANSCODED = 'TRANSCODED',
+  ERROR = 'ERROR',
 }

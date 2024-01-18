@@ -8,7 +8,10 @@ import {
   ManyToOne,
   PrimaryGeneratedColumn,
 } from 'typeorm';
-import { UploadedVideoStatusEnum } from '../enums/uploaded.enums';
+import {
+  TranscodedStatusEnum,
+  UploadedVideoStatusEnum,
+} from '../enums/uploaded.enums';
 
 @Entity()
 export class UploadedVideo extends ExtendedBaseEntity {
@@ -84,6 +87,23 @@ export class UploadedVideo extends ExtendedBaseEntity {
   })
   @Column({ nullable: true })
   mimeType: string; // bytes
+
+  @ApiProperty({
+    description: 'Transcode status',
+    required: false,
+  })
+  @Column({
+    enum: TranscodedStatusEnum,
+    default: TranscodedStatusEnum.NOT_TRANSCODED,
+  })
+  transcodedStatus: TranscodedStatusEnum;
+
+  @ApiProperty({
+    description: 'Error reason during transcoding',
+    readOnly: true,
+  })
+  @Column({ type: 'text', nullable: true })
+  errorReason: string;
 
   @ApiProperty({
     description: 'Uploader',

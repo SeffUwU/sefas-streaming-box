@@ -17,6 +17,7 @@
 		"@sveltejs/adapter-node": "^2.0.2",
 		"@sveltejs/kit": "^2.0.0",
 		"@sveltejs/vite-plugin-svelte": "^3.0.0",
+		"@types/lodash": "^4.14.202",
 		"autoprefixer": "^10.4.16",
 		"daisyui": "^4.4.24",
 		"postcss": "^8.4.32",
@@ -34,6 +35,8 @@
 		"@macfja/svelte-persistent-store": "^2.4.1",
 		"@zerodevx/svelte-toast": "^0.9.5",
 		"axios": "^1.6.3",
-		"sirv": "^2.0.4"
+		"lodash": "^4.17.21",
+		"sirv": "^2.0.4",
+		"svelte-icons": "^2.1.0"
 	}
 }

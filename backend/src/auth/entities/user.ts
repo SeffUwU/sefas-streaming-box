@@ -1,6 +1,7 @@
 import { ApiProperty } from '@nestjs/swagger';
 import { ExtendedBaseEntity } from 'src/shared/entities/extendedBaseEntity';
-import { Column, Entity, PrimaryGeneratedColumn } from 'typeorm';
+import { Column, Entity, Index, PrimaryGeneratedColumn } from 'typeorm';
+import { RoleEnum } from '../enums/enums';
 
 @Entity()
 export class User extends ExtendedBaseEntity {
@@ -17,6 +18,10 @@ export class User extends ExtendedBaseEntity {
   })
   @Column({ unique: true })
   handle: string;
+
+  @Index()
+  @Column({ default: RoleEnum.USER, enum: RoleEnum })
+  role: RoleEnum;
 
   @ApiProperty({
     description: 'Users accessToken that they use for authentification',

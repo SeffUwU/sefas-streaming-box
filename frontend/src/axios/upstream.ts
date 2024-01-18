@@ -1,12 +1,11 @@
 import axios from 'axios';
 import { PUBLIC_API_URL } from '$env/static/public';
 import { browser } from '$app/environment';
-import { toast } from '@zerodevx/svelte-toast';
 import { jwt, onLogoutCleanup } from '../store/store';
 import { get } from 'svelte/store';
 import errorToast from '../toastHelpers/errorToast';
 let token = get(jwt);
-jwt.subscribe((v) => (token = v));
+jwt?.subscribe((v) => (token = v));
 
 export const APIClient = axios.create({
 	baseURL: PUBLIC_API_URL,
@@ -15,7 +14,7 @@ export const APIClient = axios.create({
 	}
 });
 
-async function refreshTokenFn() {
+async function refreshTokenFn(silent: boolean = false) {
 	try {
 		const refresh = await APIClient.post('usr-auth/refresh-tkn', undefined, {
 			withCredentials: true
@@ -24,12 +23,12 @@ async function refreshTokenFn() {
 
 		jwt.set(accessToken);
 	} catch (err) {
-		errorToast('Error fetching access token');
+		!silent && errorToast('Error fetching access token');
 	}
 }
 
 if (!token) {
-	refreshTokenFn();
+	refreshTokenFn(true);
 }
 
 APIClient.interceptors.request.use(

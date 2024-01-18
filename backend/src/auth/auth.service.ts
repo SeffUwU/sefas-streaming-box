@@ -54,6 +54,7 @@ export class AuthService {
     const payload = {
       id: foundUser.id,
       handle: foundUser.handle,
+      role: foundUser.role,
     };
 
     const signed = await this.signPayload(payload);
@@ -89,8 +90,8 @@ export class AuthService {
         throw new UnauthorizedException('Refresh token invalid');
       },
     );
-    const { handle, id } = payload;
+    const { handle, id, role } = payload;
 
-    return this.signPayload({ handle, id });
+    return this.signPayload({ handle, id, role });
   }
 }

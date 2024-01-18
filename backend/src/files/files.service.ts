@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
 import * as fsPromises from 'fs/promises';
 import { join, normalize, parse, resolve } from 'path';
 import { BaseFile, ExtendedFile } from './types/types';
@@ -10,10 +10,20 @@ import {
   createReadStream,
 } from 'fs';
 import { ConfigService } from '@nestjs/config';
+import { Repository } from 'typeorm';
+import { UploadedVideo } from 'src/uploading/entities/uploadedVideo.entity';
+import { InjectRepository } from '@nestjs/typeorm';
+import { TokenPayloadType } from 'src/decorators/types/tokenPayload.type';
+import { RoleEnum } from 'src/auth/enums/enums';
 
 @Injectable()
 export class FileService {
-  constructor(private readonly configService: ConfigService) {}
+  constructor(
+    private readonly configService: ConfigService,
+    @InjectRepository(UploadedVideo)
+    private readonly uploadedVideoRepository: Repository<UploadedVideo>,
+  ) {}
+
   async getFilesTree(dir: string): Promise<ExtendedFile | BaseFile[]> {
     const publicFolder = this.configService.getOrThrow(
       'PUBLIC_FOLDER_LOCATION',
@@ -62,5 +72,43 @@ export class FileService {
       await fsPromises.mkdir(newPath, { recursive: true });
       await fsPromises.writeFile(path, chunk, {});
     }
+  }
+
+  async existsPromise(path: string): Promise<boolean> {
+    try {
+      await fsPromises.access(path);
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
+  async deleteFile(id: string, tokenPayload: TokenPayloadType) {
+    const foundVideo = await this.uploadedVideoRepository.findOneBy({
+      id,
+    });
+
+    if (
+      (!foundVideo || foundVideo.userId !== tokenPayload.id) &&
+      tokenPayload.role !== RoleEnum.ADMIN
+    ) {
+      throw new NotFoundException('Uploaded video not found.');
+    }
+
+    const publicFolder = this.configService.getOrThrow(
+      'PUBLIC_FOLDER_LOCATION',
+    );
+
+    await fsPromises.unlink(
+      resolve(
+        `${publicFolder}/${tokenPayload.handle}/${
+          foundVideo.id
+        }.${foundVideo.mimeType.split('/').pop()}`,
+      ),
+    );
+
+    await foundVideo.remove();
+
+    return true;
   }
 }

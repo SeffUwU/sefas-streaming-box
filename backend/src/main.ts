@@ -22,7 +22,7 @@ async function bootstrap() {
     AppModule,
     new FastifyAdapter({
       logger: false,
-
+      bodyLimit: 10 * 1024 * 1024, // 10mb
       ...(!IS_DEV && {
         https: {
           cert: readFileSync(`C:/Certbot/live/sefa.fun/fullchain.pem`, 'utf-8'),
