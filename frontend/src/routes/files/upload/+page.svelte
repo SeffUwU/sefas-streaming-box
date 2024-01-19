@@ -60,36 +60,39 @@
 		if (!file) {
 			return errorToast('No file chosen');
 		}
-		if (currentChunk === 0) {
-			const blob = new Blob([file], { type: file?.type });
-			const start = currentChunk * CHUNK_SIZE;
-			const fd = new FormData();
+		const blob = new Blob([file], { type: file?.type });
+		const start = currentChunk * CHUNK_SIZE;
+		const fd = new FormData();
+		const sentChunks = Math.ceil(blob.size / CHUNK_SIZE).toString();
+		fd.append('chunk', blob.slice(start, Math.min(start + CHUNK_SIZE, blob.size)));
+		fd.append('name', name);
+		fd.append('chunks', sentChunks);
+		fd.append('chunkSize', CHUNK_SIZE.toString());
+		fd.append('size', blob.size.toString());
+		fd.append('mimeType', file.type);
 
-			fd.append('chunk', blob.slice(start, Math.min(start + CHUNK_SIZE, blob.size)));
-			fd.append('name', name);
-			fd.append('chunks', Math.ceil(blob.size / CHUNK_SIZE).toString());
-			fd.append('chunkSize', CHUNK_SIZE.toString());
-			fd.append('size', blob.size.toString());
-			fd.append('mimeType', file.type);
+		const response = await APIClient.post<{
+			id: string;
+			currentChunk: number;
+			chunks: number;
+			status: UploadedVideoStatusEnum;
+		}>('upl/initial', fd);
 
-			const response = await APIClient.post<{
-				id: string;
-				currentChunk: number;
-				chunks: number;
-				status: UploadedVideoStatusEnum;
-			}>('upl/initial', fd);
-
-			// already uploaded
-			if (response.data.status === 'DONE') {
-				afterUploadCleanup();
+		// already uploaded
+		if (response.data.status === 'DONE') {
+			const isLastChunk = Number(sentChunks) === 1;
+			afterUploadCleanup();
+			if (isLastChunk) {
+				toast.push('Finished uploading file.');
+			} else {
 				errorToast('File has already been uploaded');
-				return;
 			}
-			currentChunk = response.data.currentChunk;
-			chunks = response.data.chunks;
-
-			continueUpload(response.data.id);
+			return;
 		}
+		currentChunk = response.data.currentChunk;
+		chunks = response.data.chunks;
+
+		continueUpload(response.data.id);
 	}
 </script>
 

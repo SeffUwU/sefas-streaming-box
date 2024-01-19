@@ -1,8 +1,16 @@
-import { Controller, Get, Param, ParseUUIDPipe, Post } from '@nestjs/common';
+import {
+  Controller,
+  Get,
+  Param,
+  ParseUUIDPipe,
+  Post,
+  Response,
+} from '@nestjs/common';
 import { TokenPayload } from 'src/decorators/tokenPayload.decorator';
 import { TokenPayloadType } from 'src/decorators/types/tokenPayload.type';
 import { TranscodingService } from './transcoding.service';
 import { AuthGuard } from 'src/decorators/authGuard.decorator';
+import { FastifyReply } from 'fastify';
 
 @AuthGuard()
 @Controller('transcode')
@@ -18,7 +26,11 @@ export class TranscodingController {
   }
 
   @Get('queue-length')
-  getStatus(@TokenPayload() tokenPayload: TokenPayloadType) {
+  getStatus(
+    @TokenPayload() tokenPayload: TokenPayloadType,
+    @Response({ passthrough: true }) res: FastifyReply,
+  ) {
+    res.header('Cache-Control', 'no-cache');
     return this.transcodingService.getInternalQueueArray().length;
   }
 }

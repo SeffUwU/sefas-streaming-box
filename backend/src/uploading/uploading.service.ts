@@ -47,13 +47,16 @@ export class UploadingService {
     if (foundUpload) {
       return foundUpload;
     }
-
+    const isLastChunk = Math.ceil(body.size / body.chunkSize) === 1;
     const extension = body?.mimeType.split('/').pop();
     const createdUpload = await this.uploadingVideoRepository
       .create({
         ...body,
         filename: body.name, // temp
         userId: tokenPayload.id,
+        status: isLastChunk
+          ? UploadedVideoStatusEnum.DONE
+          : UploadedVideoStatusEnum.IN_PROGRESS,
         transcodedStatus:
           extension === 'mp4'
             ? TranscodedStatusEnum.TRANSCODED

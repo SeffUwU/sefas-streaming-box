@@ -21,7 +21,7 @@
 <div class="bg-gray-700 rounded-md p-2 mt-4">
 	<p class="text-xl font-bold">Q: What are these circles next to videos?</p>
 	<p class="text-xl font-bold">A: Status is color, where:</p>
-	<li class="text-xl flex items-center">
+	<li class="mt-2 text-xl flex items-center">
 		<div
 			class={`p-1.5 ${
 				statusColorMap[TranscodedStatusEnum.NOT_TRANSCODED]
@@ -29,7 +29,7 @@
 		></div>
 		<span>Not transcoded, and not guaranteed to be streamable on PC and Quest</span>
 	</li>
-	<li class="text-xl flex items-center">
+	<li class="mt-2 text-xl flex items-center">
 		<div
 			class={`p-1.5 ${
 				statusColorMap[TranscodedStatusEnum.IN_PROGRESS]
@@ -39,7 +39,7 @@
 		1gb to be transcoded in 10-15 minutes. (May be longer if there are other people transcoding at the
 		same time)
 	</li>
-	<li class="text-xl flex items-center">
+	<li class="mt-2 text-xl flex items-center">
 		<div
 			class={`p-1.5 ${
 				statusColorMap[TranscodedStatusEnum.TRANSCODED]
@@ -48,7 +48,7 @@
 		Transcoded. Video is expected to work on PC and Quest. (If not, the sent file may be corrupted. Try
 		uploading a different file, or report)
 	</li>
-	<li class="text-xl flex items-center">
+	<li class="mt-2 text-xl flex items-center">
 		<div
 			class={`p-1.5 ${
 				statusColorMap[TranscodedStatusEnum.ERROR]

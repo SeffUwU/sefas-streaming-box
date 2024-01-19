@@ -17,7 +17,7 @@ export const userData = persistBrowserSession<TokenPayloadType | null>(writable(
 export const transcodingQueueLength = writable(0);
 
 export function onLogoutCleanup() {
-	jwt.update(() => null);
-	userData.update(() => null);
-	videoList.update(() => null);
+	jwt.set(null);
+	userData.set(null);
+	videoList.set(null);
 }

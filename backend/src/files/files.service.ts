@@ -84,8 +84,11 @@ export class FileService {
   }
 
   async deleteFile(id: string, tokenPayload: TokenPayloadType) {
-    const foundVideo = await this.uploadedVideoRepository.findOneBy({
-      id,
+    const foundVideo = await this.uploadedVideoRepository.findOne({
+      where: {
+        id,
+      },
+      relations: ['user'],
     });
 
     if (
@@ -101,7 +104,7 @@ export class FileService {
 
     await fsPromises.unlink(
       resolve(
-        `${publicFolder}/${tokenPayload.handle}/${
+        `${publicFolder}/${foundVideo.user.handle}/${
           foundVideo.id
         }.${foundVideo.mimeType.split('/').pop()}`,
       ),

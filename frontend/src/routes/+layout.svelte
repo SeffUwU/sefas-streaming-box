@@ -27,10 +27,12 @@
 		}
 	}
 	onMount(() => {
-		setInterval(() => {
-			updateQueueLength();
-			getFileList();
-		}, 15000);
+		if ($jwt) {
+			setInterval(() => {
+				updateQueueLength();
+				getFileList();
+			}, 15000);
+		}
 	});
 </script>
 
@@ -57,7 +59,7 @@
 		{/if}
 	</div>
 	{#if !shouldRenderButtons}
-		<a class="btn md:mr-4 text-sm font-extrabold !h-2 no-animation" href="/user/log-in">LOGIN</a>
+		<a class="btn md:mr-4 text-sm font-extrabold !h-2 no-animation" href="/user/login">LOGIN</a>
 	{:else}
 		<button class="btn md:mr-4 text-sm font-extrabold !h-2 no-animation" on:click={onLogoutCleanup}
 			>LOGOUT</button
