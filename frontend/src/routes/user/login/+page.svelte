@@ -1,12 +1,12 @@
 <script lang="ts">
 	import { goto } from '$app/navigation';
 	import { toast } from '@zerodevx/svelte-toast';
-	import { APIClient } from '../../../axios/upstream';
-	import { jwt } from '../../../store/store';
+	import { APIClient } from '@/axios/upstream';
+	import { jwt } from '@/store/store';
 	let handle = '';
 	let accessKey = '';
 
-	async function handleLogin(e) {
+	async function handleLogin(e: any) {
 		e.preventDefault();
 		const response = await APIClient.post<{ accessToken: string }>(
 			'/usr-auth/log-in',
@@ -33,13 +33,14 @@
 			<div class="label">
 				<span class="label-text">Handle:</span>
 			</div>
+			<!-- svelte-ignore a11y-autofocus -->
 			<input
 				id="apiKey"
 				class="input input-bordered input-primary bg-primary/5 text-gray-50 text-md h-10 w-full max-w-full !outline-none"
 				name="username"
 				placeholder="handle"
 				bind:value={handle}
-				autofocus="true"
+				autofocus
 			/>
 		</label>
 		<label class="form-control w-full">

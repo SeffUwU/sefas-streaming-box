@@ -10,6 +10,21 @@
 <h1 class="text-2xl">F.A.Q</h1>
 
 <div class="bg-gray-700 rounded-md p-2 mt-4">
+	<p class="text-xl font-bold">Q: How to get a streamable link?</p>
+	<p class="text-xl font-bold">
+		A: Click on the name of the file, which will cause the link to be copied into your clipboard.
+	</p>
+</div>
+
+<div class="bg-gray-700 rounded-md p-2 mt-4">
+	<p class="text-xl font-bold">Q: Can quest users watch videos?</p>
+	<p class="text-xl font-bold">
+		A: As long as the quest user has enabled "Allow untrusted URLs" option in the menu, and the file
+		that is streamed is encoded correctly, they should have 0 issues.
+	</p>
+</div>
+
+<div class="bg-gray-700 rounded-md p-2 mt-4">
 	<p class="text-xl font-bold">Q: What is transcoding?</p>
 	<p class="text-xl font-bold">
 		A: This is a process of converting a video file from one encoding format to another in order to
@@ -72,7 +87,7 @@
 
 <div class="bg-gray-700 rounded-md p-2 mt-4">
 	<p class="text-xl font-bold">Q: What is the maximum upload size of the video?</p>
-	<p class="text-xl font-bold">A: Maximum size of the video is 5gb.</p>
+	<p class="text-xl font-bold">A: Maximum size of media is 5gb.</p>
 </div>
 
 <div class="w-full bg-gray-700 rounded-md p-2 mt-4">

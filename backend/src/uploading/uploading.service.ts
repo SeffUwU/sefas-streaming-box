@@ -47,6 +47,7 @@ export class UploadingService {
     if (foundUpload) {
       return foundUpload;
     }
+
     const isLastChunk = Math.ceil(body.size / body.chunkSize) === 1;
     const extension = body?.mimeType.split('/').pop();
     const createdUpload = await this.uploadingVideoRepository
@@ -80,7 +81,12 @@ export class UploadingService {
     id: string,
     tokenPayload: TokenPayloadType,
   ) {
-    const foundUpload = await this.uploadingVideoRepository.findOneBy({ id });
+    const foundUpload = await this.uploadingVideoRepository.findOne({
+      where: {
+        id,
+      },
+      relations: ['user'],
+    });
 
     if (!foundUpload) {
       throw new NotFoundException('Upload not found');
@@ -100,7 +106,7 @@ export class UploadingService {
     const extension = foundUpload?.mimeType.split('/').pop();
 
     await this.fileService.appendToFile(
-      `${this.publicFolder}/${tokenPayload.handle}/${foundUpload.id}${
+      `${this.publicFolder}/${foundUpload.user.handle}/${foundUpload.id}${
         extension ? `.${extension}` : ''
       }`,
       chunk.buffer,

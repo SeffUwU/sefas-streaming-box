@@ -1,9 +1,12 @@
 import axios from 'axios';
 import { PUBLIC_API_URL } from '$env/static/public';
 import { browser } from '$app/environment';
-import { jwt, onLogoutCleanup } from '../store/store';
 import { get } from 'svelte/store';
 import errorToast from '../toastHelpers/errorToast';
+import { goto } from '$app/navigation';
+import { jwt } from '@/store/store';
+import { onLogoutCleanup } from './onLogoutCleanup';
+
 let token = get(jwt);
 jwt?.subscribe((v) => (token = v));
 
@@ -13,23 +16,6 @@ export const APIClient = axios.create({
 		Authorization: !browser ? '' : `Bearer ${token}`
 	}
 });
-
-async function refreshTokenFn(silent: boolean = false) {
-	try {
-		const refresh = await APIClient.post('usr-auth/refresh-tkn', undefined, {
-			withCredentials: true
-		});
-		const { accessToken } = refresh.data;
-
-		jwt.set(accessToken);
-	} catch (err) {
-		!silent && errorToast('Error fetching access token');
-	}
-}
-
-if (!token) {
-	refreshTokenFn(true);
-}
 
 APIClient.interceptors.request.use(
 	function (config) {
@@ -46,20 +32,26 @@ APIClient.interceptors.request.use(
 	}
 );
 
-APIClient.interceptors.response.use(
-	(response) => {
-		return response;
-	},
-	async (error) => {
-		if (token && error?.response?.data.statusCode === 401) {
-			onLogoutCleanup();
-
-			refreshTokenFn();
-
-			return error;
+const interceptor = APIClient.interceptors.response.use(
+	(response) => response,
+	(error) => {
+		if (error.response.status !== 401) {
+			return Promise.reject(error);
 		}
-		errorToast(error?.response?.data?.message);
+		APIClient.interceptors.response.eject(interceptor);
 
-		return error;
+		APIClient.post('usr-auth/refresh-tkn', undefined, {
+			withCredentials: true
+		})
+			.then((response) => {
+				jwt?.set(response.data.accessToken);
+				error.response.config.headers['Authorization'] = 'Bearer ' + response.data.accessToken;
+				return axios(error.response.config);
+			})
+			.catch((error2) => {
+				errorToast('Session invalid. Please re-login');
+				onLogoutCleanup();
+				return Promise.reject(error2);
+			});
 	}
 );

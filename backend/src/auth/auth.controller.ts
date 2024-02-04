@@ -5,10 +5,11 @@ import { FastifyReply, FastifyRequest } from 'fastify';
 import { AuthGuard } from 'src/decorators/authGuard.decorator';
 import { TokenPayload } from 'src/decorators/tokenPayload.decorator';
 import { TokenPayloadType } from 'src/decorators/types/tokenPayload.type';
-import { convertStringTimeToSeconds } from 'src/helpers/helpers';
 import { AuthService } from './auth.service';
 import { CreateUserDto, LoginDto } from './dto/user.dto';
-import addRefreshToken from 'src/helpers/addRefreshToken';
+import addRefreshTokenCookie from 'src/helpers/addRefreshToken';
+
+const SECONDS_IN_15_DAYS = 1_296_000;
 
 @ApiTags('User & Auth')
 @Controller('usr-auth')
@@ -25,10 +26,7 @@ export class AuthController {
     const { accessToken, refreshToken, foundUser } =
       await this.authService.login(body);
 
-    const expireSeconds = convertStringTimeToSeconds(
-      this.config.getOrThrow('JWT_REFRESH_EXPIRES_IN'),
-    );
-    addRefreshToken(res, refreshToken, expireSeconds);
+    addRefreshTokenCookie(res, refreshToken, SECONDS_IN_15_DAYS);
 
     return { ...foundUser, accessToken };
   }
@@ -42,10 +40,7 @@ export class AuthController {
       req.cookies?.refreshToken,
     );
 
-    const expireSeconds = convertStringTimeToSeconds(
-      this.config.getOrThrow('JWT_REFRESH_EXPIRES_IN'),
-    );
-    addRefreshToken(res, refreshToken, expireSeconds);
+    addRefreshTokenCookie(res, refreshToken, SECONDS_IN_15_DAYS);
 
     return { accessToken };
   }
@@ -60,5 +55,12 @@ export class AuthController {
   @Get('self')
   async getSelf(@TokenPayload() tokenPayload: TokenPayloadType) {
     return this.authService.getSelf(tokenPayload);
+  }
+
+  @Get('log-out')
+  async logout(@Res({ passthrough: true }) res: FastifyReply) {
+    res.clearCookie('refreshToken');
+
+    return true;
   }
 }

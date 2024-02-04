@@ -5,34 +5,33 @@
 	import { onMount } from 'svelte';
 	import '../app.css';
 	import { type TokenPayloadType } from './../../../backend/src/decorators/types/tokenPayload.type';
-	import { APIClient } from './../axios/upstream';
-	import {
-		jwt,
-		onLogoutCleanup,
-		transcodingQueueLength,
-		userData,
-		videoList
-	} from './../store/store';
+	import { APIClient } from '@/axios/upstream';
+	import { jwt, transcodingQueueLength, userData, videoList } from '@/store/store';
+	import { onLogoutCleanup } from '@/axios/onLogoutCleanup';
 
 	$: shouldRenderButtons = !!$userData;
 	$: {
-		if (!$userData && $jwt) {
-			APIClient.get<TokenPayloadType>('usr-auth/self').then(({ data }) => {
-				userData.set(data);
-			});
-		}
-		if ($jwt && !$videoList) {
-			getFileList();
-			updateQueueLength();
+		if ($jwt) {
+			if (!$userData) {
+				APIClient.get<TokenPayloadType>('usr-auth/self').then(({ data }) => {
+					userData.set(data);
+				});
+			}
+
+			if (!$videoList) {
+				getFileList();
+				updateQueueLength();
+			}
 		}
 	}
+
 	onMount(() => {
-		if ($jwt) {
-			setInterval(() => {
+		setInterval(() => {
+			if ($jwt) {
 				updateQueueLength();
 				getFileList();
-			}, 15000);
-		}
+			}
+		}, 15000);
 	});
 </script>
 
@@ -48,12 +47,14 @@
 		</h1>
 		{#if shouldRenderButtons}
 			<div class="divider divider-vertical md:divider-horizontal hidden md:flex"></div>
+			<a href="/faq" class="text-blue-300">F.A.Q</a>
+			<div class="divider divider-vertical md:divider-horizontal hidden md:flex"></div>
+			<a href="/releases" class="text-blue-300">Releases</a>
+			<div class="divider divider-vertical md:divider-horizontal hidden md:flex"></div>
 			<a
 				class="btn text-sm font-extrabold w-full md:w-auto mt-2 mb-2 md:mt-0 md:mb-0 !h-2"
 				href="/files/upload">Upload file</a
 			>
-			<div class="divider divider-vertical md:divider-horizontal hidden md:flex"></div>
-			<a href="/faq" class="text-blue-300">F.A.Q</a>
 			<div class="divider divider-vertical md:divider-horizontal hidden md:flex"></div>
 			<h1>FILES IN QUEUE: <span class="text-green-300">{$transcodingQueueLength}</span></h1>
 		{/if}

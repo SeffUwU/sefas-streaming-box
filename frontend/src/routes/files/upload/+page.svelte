@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { getFileList } from '@/axios/getFileList';
 	import { APIClient } from '@/axios/upstream';
+	import UploadProgress from '@/components/UploadProgress.svelte';
 	import type { UploadedVideoStatusEnum } from '@/enums/enums';
 	import errorToast from '@/toastHelpers/errorToast';
 	import { toast } from '@zerodevx/svelte-toast';
@@ -13,6 +14,7 @@
 	let currentChunk = 0;
 	let chunks = 0;
 	let inputDisabled = false;
+	let currentlyUploadedFileIdx = 0;
 
 	function handleChange() {
 		const file = fileList?.item(0);
@@ -26,6 +28,7 @@
 		chunks = 0;
 		name = '';
 		inputDisabled = false;
+		currentlyUploadedFileIdx = 0;
 	}
 
 	async function continueUpload(id: string) {
@@ -50,13 +53,12 @@
 
 			currentChunk = response.data.currentChunk;
 		}
-		toast.push('Finished uploading file.');
-		getFileList();
-		afterUploadCleanup();
+		toast.push(`Finished uploading ${name}.`);
+
+		return true;
 	}
 
-	async function uploadFile() {
-		const file = fileList?.[0];
+	async function uploadFile(file: File) {
 		if (!file) {
 			return errorToast('No file chosen');
 		}
@@ -81,18 +83,37 @@
 		// already uploaded
 		if (response.data.status === 'DONE') {
 			const isLastChunk = Number(sentChunks) === 1;
-			afterUploadCleanup();
 			if (isLastChunk) {
 				toast.push('Finished uploading file.');
 			} else {
 				errorToast('File has already been uploaded');
 			}
-			return;
+			return true; // Means success for this file!
 		}
+
 		currentChunk = response.data.currentChunk;
 		chunks = response.data.chunks;
 
-		continueUpload(response.data.id);
+		return continueUpload(response.data.id);
+	}
+
+	async function handleMultiFileUploads() {
+		if (!fileList?.length) {
+			errorToast('Nothing to upload!');
+			return;
+		}
+		for (let [idx, file] of Array.from(fileList).entries()) {
+			currentlyUploadedFileIdx = idx;
+			name = file.name;
+			currentChunk = 0;
+			chunks = 0;
+			await uploadFile(file);
+		}
+		if (fileList.length > 1) {
+			toast.push('Uploading finished.');
+		}
+		getFileList();
+		afterUploadCleanup();
 	}
 </script>
 
@@ -114,7 +135,8 @@
 		</label>
 		<label class="form-control w-full mb-2">
 			<div class="label">
-				<span class="label-text">File:</span>
+				<span class="label-text">File</span>
+				<span class="label-text text-green-300">Note: supports multi file upload</span>
 			</div>
 			<input
 				type="file"
@@ -124,24 +146,28 @@
 				on:change={handleChange}
 				disabled={inputDisabled}
 				accept="video/mp4,video/x-m4v,video/*"
+				multiple
 			/>
 		</label>
 		{#if inputDisabled}
-			<div class="bg-slate-600 p-4 pt-2 rounded-md">
-				<p class="w-full text-center">Uploading...</p>
-				<progress
-					class="progress w-full progress-primary transition-all ease-linear duration-75"
-					value={currentChunk}
-					max={chunks}
-				></progress>
-				<p class="w-full text-center text-yellow-400 mt-2 text-sm">
+			<div class="p-4 pt-2 rounded-md">
+				{#each Array.from(fileList || []).entries() as [idx, file]}
+					<UploadProgress
+						value={currentChunk}
+						max={chunks}
+						completed={currentlyUploadedFileIdx > idx}
+						queued={currentlyUploadedFileIdx < idx}
+						name={file.name}
+					/>
+				{/each}
+				<p class="w-full text-center text-yellow-300 mt-2 text-md">
 					Upload speed is limited to 10mb max
 				</p>
 			</div>
 		{/if}
 		<button
 			class="btn btn-outline mt-2 p-1 w-full min-h-8"
-			on:click={uploadFile}
+			on:click={handleMultiFileUploads}
 			disabled={inputDisabled}>Upload</button
 		>
 		<img
@@ -152,11 +178,11 @@
 	</div>
 	<div class="bg-gray-700 rounded-md p-4 mt-4 md:w-[600px]">
 		<p class="text-sm font-bold">
-			<span class="text-green-300">NOTE:</span> If uploading fails for any reason, you can continue upload
-			from the same place! Just make sure to use the same file.
+			<span class="text-green-300">Note:</span> If uploading fails for any reason, you can re-continue
+			upload from the same place! Just make sure to use the same file.
 		</p>
 		<p class="text-sm font-bold text-yellow-300 text-center mt-2">
-			(Continued uploads will not change names)
+			(Re-continued uploads will not change their names)
 		</p>
 	</div>
 </div>

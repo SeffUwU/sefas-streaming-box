@@ -1,6 +1,6 @@
 import { FastifyReply } from 'fastify';
 
-export default function addRefreshToken(
+export default function addRefreshTokenCookie(
   res: FastifyReply,
   token: string,
   expireSeconds: number,
