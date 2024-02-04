@@ -98,6 +98,7 @@
 	}
 
 	async function handleMultiFileUploads() {
+		inputDisabled = true;
 		if (!fileList?.length) {
 			errorToast('Nothing to upload!');
 			return;
