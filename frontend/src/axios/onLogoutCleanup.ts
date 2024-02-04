@@ -7,5 +7,5 @@ export async function onLogoutCleanup() {
 	jwt.set(null);
 	userData.set(null);
 	videoList.set(null);
-	goto('user/login');
+	goto('/user/login');
 }
