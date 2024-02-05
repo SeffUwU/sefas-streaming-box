@@ -31,8 +31,7 @@
 		currentlyUploadedFileIdx = 0;
 	}
 
-	async function continueUpload(id: string) {
-		const file = fileList?.[0];
+	async function continueUpload(id: string, file: File) {
 		if (!file) {
 			return errorToast('No file chosen');
 		}
@@ -94,7 +93,7 @@
 		currentChunk = response.data.currentChunk;
 		chunks = response.data.chunks;
 
-		return continueUpload(response.data.id);
+		return continueUpload(response.data.id, file);
 	}
 
 	async function handleMultiFileUploads() {
