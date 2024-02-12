@@ -78,7 +78,7 @@ export class UploadedVideo extends ExtendedBaseEntity {
     description: 'Total file size',
     example: 5_242_880, // 5MB
   })
-  @Column()
+  @Column({ type: 'bigint' })
   size: number; // bytes
 
   @ApiProperty({
