@@ -39,3 +39,6 @@ backend/dist
 **/.env
 
 pgdata
+
+#NGINX
+nginx/**/sites-available

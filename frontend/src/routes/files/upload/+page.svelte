@@ -58,42 +58,47 @@
 	}
 
 	async function uploadFile(file: File) {
-		if (!file) {
-			return errorToast('No file chosen');
-		}
-		const blob = new Blob([file], { type: file?.type });
-		const start = currentChunk * CHUNK_SIZE;
-		const fd = new FormData();
-		const sentChunks = Math.ceil(blob.size / CHUNK_SIZE).toString();
-		fd.append('chunk', blob.slice(start, Math.min(start + CHUNK_SIZE, blob.size)));
-		fd.append('name', name);
-		fd.append('chunks', sentChunks);
-		fd.append('chunkSize', CHUNK_SIZE.toString());
-		fd.append('size', blob.size.toString());
-		fd.append('mimeType', file.type);
-
-		const response = await APIClient.post<{
-			id: string;
-			currentChunk: number;
-			chunks: number;
-			status: UploadedVideoStatusEnum;
-		}>('upl/initial', fd);
-
-		// already uploaded
-		if (response.data.status === 'DONE') {
-			const isLastChunk = Number(sentChunks) === 1;
-			if (isLastChunk) {
-				toast.push('Finished uploading file.');
-			} else {
-				errorToast('File has already been uploaded');
+		try {
+			if (!file) {
+				return errorToast('No file chosen');
 			}
-			return true; // Means success for this file!
+			const blob = new Blob([file], { type: file?.type });
+			const start = currentChunk * CHUNK_SIZE;
+			const fd = new FormData();
+			const sentChunks = Math.ceil(blob.size / CHUNK_SIZE).toString();
+			fd.append('chunk', blob.slice(start, Math.min(start + CHUNK_SIZE, blob.size)));
+			fd.append('name', name);
+			fd.append('chunks', sentChunks);
+			fd.append('chunkSize', CHUNK_SIZE.toString());
+			fd.append('size', blob.size.toString());
+			fd.append('mimeType', file.type);
+
+			const response = await APIClient.post<{
+				id: string;
+				currentChunk: number;
+				chunks: number;
+				status: UploadedVideoStatusEnum;
+			}>('upl/initial', fd);
+
+			// already uploaded
+			if (response.data.status === 'DONE') {
+				const isLastChunk = Number(sentChunks) === 1;
+				if (isLastChunk) {
+					toast.push('Finished uploading file.');
+				} else {
+					errorToast('File has already been uploaded');
+				}
+				return true; // Means success for this file!
+			}
+
+			currentChunk = response.data.currentChunk;
+			chunks = response.data.chunks;
+
+			return continueUpload(response.data.id, file);
+		} catch (err) {
+			errorToast('Error starting initial file upload. Please retry.');
+			console.error(err);
 		}
-
-		currentChunk = response.data.currentChunk;
-		chunks = response.data.chunks;
-
-		return continueUpload(response.data.id, file);
 	}
 
 	async function handleMultiFileUploads() {
