@@ -1,13 +1,13 @@
 <script lang="ts">
 	import { page } from '$app/stores';
-	import { getFileList } from '@/axios/getFileList';
-	import { APIClient } from '@/axios/upstream';
-	import ConfirmationModal from '@/components/ConfirmationModal.svelte';
-	import ListFile from '@/components/ListFile.svelte';
-	import UserLink from '@/components/UserLink.svelte';
-	import { videoList } from '@/store/store';
-	import errorToast from '@/toastHelpers/errorToast';
-	import type { UploadedVideo } from '@/types/types.ts';
+	import { getFileList } from '../../../../axios/getFileList';
+	import { APIClient } from '../../../../axios/upstream';
+	import ConfirmationModal from '../../../../components/ConfirmationModal.svelte';
+	import ListFile from '../../../../components/ListFile.svelte';
+	import UserLink from '../../../../components/UserLink.svelte';
+	import { videoList } from '../../../../store/store';
+	import errorToast from '../../../../toastHelpers/errorToast';
+	import type { UploadedVideo } from '../../../../types/types.ts';
 	import _ from 'lodash';
 	import IoIosClose from 'svelte-icons/io/IoIosClose.svelte';
 

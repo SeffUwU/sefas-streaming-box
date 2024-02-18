@@ -1,6 +1,6 @@
 <script lang="ts">
-	import { statusColorMap } from '@/const/consts';
-	import { TranscodedStatusEnum } from '@/enums/enums';
+	import { statusColorMap } from '../../const/consts';
+	import { TranscodedStatusEnum } from '../../enums/enums';
 </script>
 
 <svelte:head>

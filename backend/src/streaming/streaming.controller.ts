@@ -27,7 +27,7 @@ export class StreamingController {
     const BASE_FOLDER = this.configService.getOrThrow('PUBLIC_FOLDER_LOCATION');
     const options: any = {};
     const sanitizedFilePath = normalize(decodeURIComponent(request.url))
-      .replace('\\stream\\', '')
+      .replace('/stream', '')
       .replace(/^(\.\.(\/|\\|$))+/, '')
       .replace(/\/..\//g, '/');
     const filePath = `${BASE_FOLDER}/${sanitizedFilePath}`;

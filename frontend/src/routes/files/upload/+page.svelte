@@ -1,9 +1,9 @@
 <script lang="ts">
-	import { getFileList } from '@/axios/getFileList';
-	import { APIClient } from '@/axios/upstream';
-	import UploadProgress from '@/components/UploadProgress.svelte';
-	import type { UploadedVideoStatusEnum } from '@/enums/enums';
-	import errorToast from '@/toastHelpers/errorToast';
+	import { getFileList } from '../../../axios/getFileList';
+	import { APIClient } from '../../../axios/upstream';
+	import UploadProgress from '../../../components/UploadProgress.svelte';
+	import type { UploadedVideoStatusEnum } from '../../../enums/enums';
+	import errorToast from '../../../toastHelpers/errorToast';
 	import { toast } from '@zerodevx/svelte-toast';
 
 	const CHUNK_SIZE = 10_000_000; // 10 mb/s

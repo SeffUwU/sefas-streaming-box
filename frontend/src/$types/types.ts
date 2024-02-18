@@ -1,4 +1,4 @@
-import type { TranscodedStatusEnum, UploadedVideoStatusEnum } from '@/enums/enums';
+import type { TranscodedStatusEnum, UploadedVideoStatusEnum } from '../enums/enums';
 
 export interface UploadedVideo {
 	id: string;
@@ -21,3 +21,11 @@ export interface User {
 	handle: string;
 	accessKey: string;
 }
+
+export enum RoleEnum {
+    ADMIN = 'ADMIN',
+    USER = 'USER',
+  }
+
+export type TokenPayloadType = User;
+

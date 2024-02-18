@@ -42,3 +42,6 @@ pgdata
 
 #NGINX
 nginx/**/sites-available
+
+# SSL
+certbot-*

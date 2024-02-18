@@ -1,4 +1,4 @@
-import { jwt, userData, videoList } from '@/store/store';
+import { jwt, userData, videoList } from '../store/store';
 import { APIClient } from './upstream';
 import { goto } from '$app/navigation';
 

@@ -1,4 +1,4 @@
-import { transcodingQueueLength } from '@/store/store';
+import { transcodingQueueLength } from '../store/store';
 import { APIClient } from './upstream';
 
 export function updateQueueLength() {

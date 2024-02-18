@@ -1,4 +1,4 @@
-import type { UploadedVideo } from '@/types/types';
+import type { UploadedVideo, TokenPayloadType } from '../$types/types';
 import {
 	createIndexedDBStorage,
 	persist,
@@ -6,7 +6,6 @@ import {
 } from '@macfja/svelte-persistent-store';
 import { toast } from '@zerodevx/svelte-toast';
 import { writable, type Writable } from 'svelte/store';
-import { type TokenPayloadType } from '../../../backend/src/decorators/types/tokenPayload.type';
 // cleanup toasts;
 toast.pop(0);
 

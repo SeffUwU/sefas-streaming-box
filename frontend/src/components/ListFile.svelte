@@ -1,15 +1,14 @@
 <script lang="ts">
 	import { PUBLIC_API_URL } from '$env/static/public';
-	import { getFileList } from '@/axios/getFileList';
-	import { updateQueueLength } from '@/axios/getQueueLength';
-	import { APIClient } from '@/axios/upstream';
-	import { statusColorMap } from '@/const/consts';
-	import errorToast from '@/toastHelpers/errorToast';
-	import type { UploadedVideo } from '@/types/types';
+	import { getFileList } from '../axios/getFileList';
+	import { updateQueueLength } from '../axios/getQueueLength';
+	import { APIClient } from '../axios/upstream';
+	import { statusColorMap } from '../const/consts';
+	import errorToast from '../toastHelpers/errorToast';
+	import type { UploadedVideo } from '../$types/types';
 	import { toast } from '@zerodevx/svelte-toast';
 	import MdDeleteForever from 'svelte-icons/md/MdDeleteForever.svelte';
 	import { TranscodedStatusEnum, UploadedVideoStatusEnum } from '../enums/enums';
-
 	export let onDeleteBtnFn: (id: string, name: string) => () => void;
 	export let data: UploadedVideo;
 	export let status: TranscodedStatusEnum = data.transcodedStatus;

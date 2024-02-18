@@ -1,19 +1,18 @@
 <script lang="ts">
-	import { getFileList } from '@/axios/getFileList';
-	import { updateQueueLength } from '@/axios/getQueueLength';
+	import { getFileList } from '../axios/getFileList';
+	import { updateQueueLength } from '../axios/getQueueLength';
 	import { SvelteToast } from '@zerodevx/svelte-toast';
 	import { onMount } from 'svelte';
 	import '../app.css';
-	import { type TokenPayloadType } from './../../../backend/src/decorators/types/tokenPayload.type';
-	import { APIClient } from '@/axios/upstream';
-	import { jwt, transcodingQueueLength, userData, videoList } from '@/store/store';
-	import { onLogoutCleanup } from '@/axios/onLogoutCleanup';
+	import { APIClient } from '../axios/upstream';
+	import { jwt, transcodingQueueLength, userData, videoList } from '../store/store';
+	import { onLogoutCleanup } from '../axios/onLogoutCleanup';
 
 	$: shouldRenderButtons = !!$userData;
 	$: {
 		if ($jwt) {
 			if (!$userData) {
-				APIClient.get<TokenPayloadType>('usr-auth/self').then(({ data }) => {
+				APIClient.get('usr-auth/self').then(({ data }) => {
 					userData.set(data);
 				});
 			}

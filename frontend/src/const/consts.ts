@@ -1,4 +1,4 @@
-import { TranscodedStatusEnum } from '@/enums/enums';
+import { TranscodedStatusEnum } from '../enums/enums';
 
 export const statusColorMap = {
 	[TranscodedStatusEnum.NOT_TRANSCODED]: 'bg-white',

@@ -4,7 +4,7 @@ import { browser } from '$app/environment';
 import { get } from 'svelte/store';
 import errorToast from '../toastHelpers/errorToast';
 import { goto } from '$app/navigation';
-import { jwt } from '@/store/store';
+import { jwt } from '../store/store';
 import { onLogoutCleanup } from './onLogoutCleanup';
 
 let token = get(jwt);

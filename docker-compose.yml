@@ -1,4 +1,4 @@
-version: '3.7'
+version: '3.8'
 services:
   backend:
     container_name: backend
@@ -8,18 +8,20 @@ services:
     ports:
       - "8000:8000"
     depends_on:
-      - postgres
-      - minio-service
+      - streaming_db
     volumes:
       - ./backend:/app
-    command: yarn start:dev
+      - ./certbot-etc:/etc/letsencrypt
+      - ./certbot-var:/var/lib/letsencrypt
+      - C:\shared\server:/video-data
+    command: yarn start:prod
     restart: unless-stopped
     networks:
-      - app-network
+      - streaming-network
   client:
-    container_name: client
-    build: ./client
-    env_file: ./client/.env
+    container_name: frontend
+    build: ./frontend
+    env_file: ./frontend/.env
     working_dir: /app
     ports:
       - "3000:3000"
@@ -28,10 +30,10 @@ services:
       - backend
     command: node ./build/index.js --host
     networks:
-      - app-network
+      - streaming-network
   streaming_db:
     image: postgres
-    container_name: streaming_db
+    container_name: db
     env_file:
       - .env
     environment:
@@ -39,48 +41,49 @@ services:
       POSTGRES_USER: ${POSTGRES_USER}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
     volumes:
-      - ../pgdata:/var/lib/postgresql/data
+      - ./pgdata:/var/lib/postgresql/data
     ports:
       - '5432:5432'
     restart: unless-stopped
     networks:
-      - app-network
+      - streaming-network
   nginx:
     image: nginx:latest
     depends_on:
-      - api
+      - client
     volumes:
-      - web-root:/var/www/html
-      - certbot-etc:/etc/letsencrypt
-      - certbot-var:/var/lib/letsencrypt
+      - ./web-root:/var/www/html
+      - ./certbot-etc:/etc/letsencrypt
+      - ./certbot-var:/var/lib/letsencrypt
       - ./nginx/conf.d:/etc/nginx/conf.d
     ports:
       - "443:443"
       - "80:80"
     restart: unless-stopped
     networks:
-      - app-network
-  certbot:
-    image: certbot/certbot
-    container_name: certbot
-    volumes:
-      - certbot-etc:/etc/letsencrypt
-      - certbot-var:/var/lib/letsencrypt
-      - web-root:/var/www/html
-    depends_on:
-      - nginx
-    command: certonly --webroot --webroot-path=/var/www/html --email sefaplusplus@gmail.com --agree-tos --no-eff-email --staging -d sefa.fun  -d www.sefa.fun
-  volumes:
-    certbot-etc:
-    certbot-var:
-    web-root:
-      driver: local
-      driver_opts:
-        type: none
-        device: E:\projects\video-stream-nestjs\web-root
-        o: bind
-  networks:
-    - streaming-network
+      - streaming-network
+  # certbot:
+  #   image: certbot/certbot
+  #   container_name: certbot
+  #   volumes:
+  #     - ./certbot-etc:/etc/letsencrypt
+  #     - ./certbot-var:/var/lib/letsencrypt
+  #     - ./web-root:/var/www/html
+  #   depends_on:
+  #     - nginx
+  #   command: certonly --webroot --webroot-path=/var/www/html --email sefaplusplus@gmail.com --agree-tos --no-eff-email --force-renewal -d sefa.fun  -d www.sefa.fun
+volumes:
+  certbot-etc:
+  certbot-var: 
+  web-root:
+    driver: local
+    driver_opts:
+      type: none
+      device: E:\projects\video-stream-nestjs\web-root
+      o: bind
+networks:
+  streaming-network:
+    name: streaming_docker_network
   # dbadmin:
   #   depends_on:
   #     - streaming_db

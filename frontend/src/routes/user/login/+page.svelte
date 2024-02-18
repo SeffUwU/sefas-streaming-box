@@ -1,11 +1,10 @@
 <script lang="ts">
 	import { goto } from '$app/navigation';
 	import { toast } from '@zerodevx/svelte-toast';
-	import { APIClient } from '@/axios/upstream';
-	import { jwt } from '@/store/store';
+	import { APIClient } from '../../../axios/upstream';
+	import { jwt } from '../../../store/store';
 	let handle = '';
 	let accessKey = '';
-
 	async function handleLogin(e: any) {
 		e.preventDefault();
 		const response = await APIClient.post<{ accessToken: string }>(

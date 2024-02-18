@@ -25,8 +25,8 @@ async function bootstrap() {
       bodyLimit: 10 * 1024 * 1024, // 10mb
       ...(!IS_DEV && {
         https: {
-          cert: readFileSync(`C:/Certbot/live/sefa.fun/fullchain.pem`, 'utf-8'),
-          key: readFileSync(`C:/Certbot/live/sefa.fun/privkey.pem`, 'utf-8'),
+          cert: readFileSync(`/etc/letsencrypt/live/sefa.fun/fullchain.pem`, 'utf-8'),
+          key: readFileSync(`/etc/letsencrypt/live/sefa.fun/privkey.pem`, 'utf-8'),
           allowHTTP1: true,
         },
         http2: true,
@@ -73,7 +73,7 @@ async function bootstrap() {
   } else {
     // Workers can share any TCP connection
     // In this case it is an HTTP server
-    await app.listen(8000, () => {
+    await app.listen(8000, '0.0.0.0', () => {
       console.log('Listening at 8000');
     });
     console.log(`Worker ${process.pid} started`);
