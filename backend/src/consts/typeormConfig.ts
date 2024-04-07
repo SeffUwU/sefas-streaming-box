@@ -12,5 +12,5 @@ export const typeOrmConfigFactory = (config: ConfigService) => ({
   password: config.getOrThrow('POSTGRES_PASSWORD'),
   database: config.getOrThrow('POSTGRES_DB'),
   entities: utilizedEntities,
-  synchronize: true,
+  synchronize: false,
 });
