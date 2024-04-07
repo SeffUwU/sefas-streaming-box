@@ -10,3 +10,8 @@ export enum TranscodedStatusEnum {
   TRANSCODED = 'TRANSCODED',
   ERROR = 'ERROR',
 }
+
+export enum VisibilityStatusEnum {
+  PUBLIC = 'PUBLIC',
+  PRIVATE = 'PRIVATE',
+}

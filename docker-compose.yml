@@ -18,6 +18,25 @@ services:
     restart: unless-stopped
     networks:
       - streaming-network
+  transcode:
+    container_name: transcode
+    build: ./backend
+    env_file: ./backend/.env
+    working_dir: /app
+    ports:
+      - "8001:8001"
+    depends_on:
+      - streaming_db
+      - backend
+    volumes:
+      - ./backend:/app
+      - ./certbot-etc:/etc/letsencrypt
+      - ./certbot-var:/var/lib/letsencrypt
+      - C:\shared\server:/video-data
+    command: yarn start:transcoding
+    restart: unless-stopped
+    networks:
+      - streaming-network
   client:
     container_name: frontend
     build: ./frontend
@@ -29,6 +48,8 @@ services:
     depends_on:
       - backend
     command: node ./build/index.js --host
+    volumes:
+      - ./frontend:/app
     networks:
       - streaming-network
   streaming_db:

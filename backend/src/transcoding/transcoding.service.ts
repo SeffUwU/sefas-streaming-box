@@ -44,8 +44,11 @@ export class TranscodingService {
   }
 
   async addToQueue(id: string, tokenPayload: TokenPayloadType) {
-    const foundVideo = await this.uploadingVideoRepository.findOne({where: {id}, relations: ['user']})
-    
+    const foundVideo = await this.uploadingVideoRepository.findOne({
+      where: { id },
+      relations: ['user'],
+    });
+
     this.queue.push(`${id}${this.separator}${foundVideo.user.handle}`);
 
     await this.uploadingVideoRepository.update(
@@ -110,9 +113,9 @@ export class TranscodingService {
         .input(resolvedPathWithExt + '.temp')
         .videoCodec('libx264')
         .addOptions([
-          '-movflags',
-          '+faststart',
-          '-crf 27',
+          '-movflags faststart',
+          '-profile:v baseline',
+          '-crf 23',
           '-preset veryfast',
           '-c:a aac',
           '-threads 0',

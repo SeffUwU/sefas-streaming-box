@@ -11,6 +11,7 @@ import {
 import {
   TranscodedStatusEnum,
   UploadedVideoStatusEnum,
+  VisibilityStatusEnum,
 } from '../enums/uploaded.enums';
 
 @Entity()
@@ -119,4 +120,7 @@ export class UploadedVideo extends ExtendedBaseEntity {
   })
   @Column()
   userId: string;
+
+  @Column({ enum: VisibilityStatusEnum, default: VisibilityStatusEnum.PRIVATE })
+  visibility: VisibilityStatusEnum;
 }

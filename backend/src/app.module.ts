@@ -20,7 +20,6 @@ import { TranscodingModule } from './transcoding/transcoding.module';
     FileModule,
     StreamingModule,
     UploadingModule,
-    TranscodingModule,
   ],
   controllers: [],
   providers: [],

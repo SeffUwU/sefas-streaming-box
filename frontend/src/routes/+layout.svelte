@@ -7,6 +7,8 @@
 	import { APIClient } from '../axios/upstream';
 	import { jwt, transcodingQueueLength, userData, videoList } from '../store/store';
 	import { onLogoutCleanup } from '../axios/onLogoutCleanup';
+	import IoIosInformationCircleOutline from 'svelte-icons/io/IoIosInformationCircleOutline.svelte';
+	import { Tooltip, tooltip } from '@svelte-plugins/tooltips';
 
 	$: shouldRenderButtons = !!$userData;
 	$: {
@@ -55,7 +57,20 @@
 				href="/files/upload">Upload file</a
 			>
 			<div class="divider divider-vertical md:divider-horizontal hidden md:flex"></div>
-			<h1>FILES IN QUEUE: <span class="text-green-300">{$transcodingQueueLength}</span></h1>
+			<h1 class="flex items-center flex-nowrap gap-2">
+				FILES IN QUEUE: <span class="text-green-300">{$transcodingQueueLength}</span>
+				<Tooltip
+					content="Queue for transcoding files into streamable formats. Shared across all users. Don't be greedy, don't hold the queue for all 24 episodes you wont watch today."
+					position="bottom"
+					maxWidth={400}
+					arrow
+					style={{ color: 'white' }}
+				>
+					<div class="w-6 h-6 text-white">
+						<IoIosInformationCircleOutline />
+					</div>
+				</Tooltip>
+			</h1>
 		{/if}
 	</div>
 	{#if !shouldRenderButtons}

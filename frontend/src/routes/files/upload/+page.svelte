@@ -6,7 +6,7 @@
 	import errorToast from '../../../toastHelpers/errorToast';
 	import { toast } from '@zerodevx/svelte-toast';
 
-	const CHUNK_SIZE = 10_000_000; // 10 mb/s
+	const CHUNK_SIZE = 20_000_000; // 10 mb/s
 
 	let fileList: FileList | undefined;
 	let fileInput: HTMLInputElement;

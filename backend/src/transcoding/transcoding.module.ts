@@ -8,12 +8,22 @@ import { FileService } from 'src/files/files.service';
 import { UploadedVideo } from 'src/uploading/entities/uploadedVideo.entity';
 import { TranscodingController } from './transcoding.controller';
 import { TranscodingService } from './transcoding.service';
+import { ConfigModule, ConfigService } from '@nestjs/config';
+import { typeOrmConfigFactory } from 'src/consts/typeormConfig';
+import { AuthModule } from 'src/auth/auth.module';
 
 const DURABLE_FILENAME = 'durable_ids';
 export const DURABLE_PATH = resolve(`${__dirname}/${DURABLE_FILENAME}`);
 
 @Module({
   imports: [
+    ConfigModule.forRoot({ envFilePath: '.env', isGlobal: true }),
+    TypeOrmModule.forRootAsync({
+      imports: [ConfigModule],
+      inject: [ConfigService],
+      useFactory: typeOrmConfigFactory,
+    }),
+    AuthModule,
     TypeOrmModule.forFeature([UploadedVideo]),
     FileModule,
     FluentFfmpegModule.forRoot(),
