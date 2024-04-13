@@ -18,6 +18,11 @@ services:
     restart: always
     networks:
       - streaming-network
+    labels:
+      - homepage.group=Hosted
+      - homepage.name=Streaming Backend
+      - homepage.icon=nodejs.svg
+      - homepage.description=Backend for VRC streaming
   transcode:
     container_name: transcode
     build: ./backend
@@ -37,6 +42,11 @@ services:
     restart: always
     networks:
       - streaming-network
+    labels:
+      - homepage.group=Hosted
+      - homepage.name=Transcoding Backend Microservice
+      - homepage.icon=nodejs.svg
+      - homepage.description=Transcoding microservice. Handles transcoding files.
   client:
     container_name: frontend
     build: ./frontend
@@ -52,6 +62,12 @@ services:
       - ./frontend:/app
     networks:
       - streaming-network
+    labels:
+      - homepage.group=Hosted
+      - homepage.name=Streaming Frontend
+      - homepage.icon=nodejs.svg
+      - homepage.href=https://sefa.fun
+      - homepage.description=Dashboard for uploading/transcoding files to watch in VRC.
   streaming_db:
     image: postgres
     container_name: db
@@ -68,6 +84,11 @@ services:
     restart: always
     networks:
       - streaming-network
+    labels:
+      - homepage.group=Hosted
+      - homepage.name=Streaming Database
+      - homepage.icon=postgres.svg
+      - homepage.description=Database for streaming dashboard
   nginx:
     image: nginx:latest
     depends_on:
@@ -83,6 +104,11 @@ services:
     restart: always
     networks:
       - streaming-network
+    labels:
+      - homepage.group=Hosted
+      - homepage.name=Nginx
+      - homepage.icon=nginx.svg
+      - homepage.description=Nginx
   # certbot:
   #   image: certbot/certbot
   #   container_name: certbot
