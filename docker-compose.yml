@@ -13,9 +13,9 @@ services:
       - ./backend:/app
       - ./certbot-etc:/etc/letsencrypt
       - ./certbot-var:/var/lib/letsencrypt
-      - C:\shared\server:/video-data
+      -  /home/sefa/media/hdd/streaming-storage:/video-data
     command: yarn start:prod
-    restart: unless-stopped
+    restart: always
     networks:
       - streaming-network
   transcode:
@@ -32,9 +32,9 @@ services:
       - ./backend:/app
       - ./certbot-etc:/etc/letsencrypt
       - ./certbot-var:/var/lib/letsencrypt
-      - C:\shared\server:/video-data
+      - /home/sefa/media/hdd/streaming-storage:/video-data
     command: yarn start:transcoding
-    restart: unless-stopped
+    restart: always
     networks:
       - streaming-network
   client:
@@ -44,7 +44,7 @@ services:
     working_dir: /app
     ports:
       - "3000:3000"
-    restart: unless-stopped
+    restart: always
     depends_on:
       - backend
     command: node ./build/index.js --host
@@ -65,7 +65,7 @@ services:
       - ./pgdata:/var/lib/postgresql/data
     ports:
       - '5432:5432'
-    restart: unless-stopped
+    restart: always
     networks:
       - streaming-network
   nginx:
@@ -78,9 +78,9 @@ services:
       - ./certbot-var:/var/lib/letsencrypt
       - ./nginx/conf.d:/etc/nginx/conf.d
     ports:
-      - "443:443"
-      - "80:80"
-    restart: unless-stopped
+      - "1443:443"
+      - "8080:80"
+    restart: always
     networks:
       - streaming-network
   # certbot:
@@ -100,7 +100,7 @@ volumes:
     driver: local
     driver_opts:
       type: none
-      device: E:\projects\video-stream-nestjs\web-root
+      device: ./web-root
       o: bind
 networks:
   streaming-network:

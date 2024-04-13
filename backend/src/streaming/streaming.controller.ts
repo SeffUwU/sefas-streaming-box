@@ -30,7 +30,7 @@ export class StreamingController {
       .replace('/stream', '')
       .replace(/^(\.\.(\/|\\|$))+/, '')
       .replace(/\/..\//g, '/');
-    const filePath = `${BASE_FOLDER}/${sanitizedFilePath}`;
+    const filePath = `${BASE_FOLDER}${sanitizedFilePath}`;
     const range = request.headers.range;
     let start, end;
 

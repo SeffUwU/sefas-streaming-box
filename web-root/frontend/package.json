@@ -1,0 +1,44 @@
+{
+	"name": "frontend",
+	"version": "0.0.1",
+	"private": true,
+	"scripts": {
+		"dev": "vite dev",
+		"build": "vite build",
+		"preview": "vite preview --port 3000",
+		"check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
+		"check:watch": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json --watch",
+		"lint": "prettier --check .",
+		"format": "prettier --write .",
+		"start": "sirv public --port 3000"
+	},
+	"devDependencies": {
+		"@svelte-plugins/tooltips": "^3.0.0",
+		"@sveltejs/adapter-auto": "^3.0.0",
+		"@sveltejs/adapter-node": "^2.0.2",
+		"@sveltejs/kit": "^2.0.0",
+		"@sveltejs/vite-plugin-svelte": "^3.0.0",
+		"@types/lodash": "^4.14.202",
+		"autoprefixer": "^10.4.16",
+		"daisyui": "^4.4.24",
+		"postcss": "^8.4.32",
+		"prettier": "^3.1.1",
+		"prettier-plugin-svelte": "^3.1.2",
+		"svelte": "^4.2.7",
+		"svelte-check": "^3.6.0",
+		"tailwindcss": "^3.4.0",
+		"tslib": "^2.4.1",
+		"typescript": "^5.0.0",
+		"vite": "^5.0.3"
+	},
+	"type": "module",
+	"dependencies": {
+		"@macfja/svelte-persistent-store": "^2.4.1",
+		"@zerodevx/svelte-toast": "^0.9.5",
+		"axios": "^1.6.3",
+		"esbuild": "^0.19.11",
+		"lodash": "^4.17.21",
+		"sirv": "^2.0.4",
+		"svelte-icons": "^2.1.0"
+	}
+}
