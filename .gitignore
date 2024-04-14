@@ -38,6 +38,7 @@ backend/dist
 # 
 **/.env
 
+# data
 pgdata
 web-root
 
@@ -46,5 +47,6 @@ nginx/**/sites-available
 
 # SSL
 certbot-*
+certbot*
 
 

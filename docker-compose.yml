@@ -1,4 +1,5 @@
 version: '3.8'
+
 services:
   backend:
     container_name: backend
@@ -11,8 +12,7 @@ services:
       - streaming_db
     volumes:
       - ./backend:/app
-      - ./certbot-etc:/etc/letsencrypt
-      - ./certbot-var:/var/lib/letsencrypt
+      - ./certbot/conf:/etc/letsencrypt:ro
       -  /home/sefa/media/hdd/streaming-storage:/video-data
     command: yarn start:prod
     restart: always
@@ -35,8 +35,7 @@ services:
       - backend
     volumes:
       - ./backend:/app
-      - ./certbot-etc:/etc/letsencrypt
-      - ./certbot-var:/var/lib/letsencrypt
+      - ./certbot/conf:/etc/letsencrypt:ro
       - /home/sefa/media/hdd/streaming-storage:/video-data
     command: yarn start:transcoding
     restart: always
@@ -91,13 +90,13 @@ services:
       - homepage.description=Database for streaming dashboard
   nginx:
     image: nginx:latest
+    container_name: nginx
     depends_on:
       - client
     volumes:
-      - ./web-root:/var/www/html
-      - ./certbot-etc:/etc/letsencrypt
-      - ./certbot-var:/var/lib/letsencrypt
-      - ./nginx/conf.d:/etc/nginx/conf.d
+      - ./nginx/conf/:/etc/nginx/conf.d/:ro # configs
+      - ./certbot/www/:/var/www/certbot/:ro # for certif renewals
+      - ./certbot/conf:/etc/letsencrypt:ro  # certificates
     ports:
       - "1443:443"
       - "8080:80"
@@ -110,34 +109,16 @@ services:
       - homepage.icon=nginx.svg
       - homepage.description=Nginx
   # certbot:
-  #   image: certbot/certbot
-  #   container_name: certbot
+  #   image: certbot/certbot:latest
   #   volumes:
-  #     - ./certbot-etc:/etc/letsencrypt
-  #     - ./certbot-var:/var/lib/letsencrypt
-  #     - ./web-root:/var/www/html
+  #     - ./certbot/www/:/var/www/certbot/:rw
+  #     - ./certbot/conf/:/etc/letsencrypt/:rw
   #   depends_on:
   #     - nginx
-  #   command: certonly --webroot --webroot-path=/var/www/html --email sefaplusplus@gmail.com --agree-tos --no-eff-email --force-renewal -d sefa.fun  -d www.sefa.fun
-volumes:
-  certbot-etc:
-  certbot-var: 
-  web-root:
-    driver: local
-    driver_opts:
-      type: none
-      device: ./web-root
-      o: bind
+  #   networks:
+  #     - streaming-network
+  # command to renew:
+  # docker-compose run --rm certbot renew
 networks:
   streaming-network:
     name: streaming_docker_network
-  # dbadmin:
-  #   depends_on:
-  #     - streaming_db
-  #   image: dpage/pgadmin4
-  #   restart: always
-  #   environment:
-  #     PGADMIN_DEFAULT_EMAIL: 'admin@admin.com'
-  #     PGADMIN_DEFAULT_PASSWORD: ${POSTGRES_PASSWORD}
-  #   ports:
-  #     - '16543:80'
