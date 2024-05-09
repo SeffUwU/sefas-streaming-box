@@ -12,17 +12,17 @@ services:
       - streaming_db
     volumes:
       - ./backend:/app
-      - ./certbot/conf:/etc/letsencrypt:ro
-      -  /home/sefa/media/hdd/streaming-storage:/video-data
+      - /home/sefa/configs/nginx-proxy/letsencrypt/:/etc/letsencrypt:ro
+      - /home/sefa/media/hdd/streaming-storage:/video-data
     command: yarn start:prod
     restart: always
-    networks:
-      - streaming-network
     labels:
       - homepage.group=Hosted
       - homepage.name=Streaming Backend
       - homepage.icon=nodejs.svg
       - homepage.description=Backend for VRC streaming
+    networks:
+      - default
   transcode:
     container_name: transcode
     build: ./backend
@@ -35,17 +35,17 @@ services:
       - backend
     volumes:
       - ./backend:/app
-      - ./certbot/conf:/etc/letsencrypt:ro
+      - /home/sefa/configs/nginx-proxy/letsencrypt/:/etc/letsencrypt:ro
       - /home/sefa/media/hdd/streaming-storage:/video-data
     command: yarn start:transcoding
     restart: always
-    networks:
-      - streaming-network
     labels:
       - homepage.group=Hosted
       - homepage.name=Transcoding Backend Microservice
       - homepage.icon=nodejs.svg
       - homepage.description=Transcoding microservice. Handles transcoding files.
+    networks:
+      - default
   client:
     container_name: frontend
     build: ./frontend
@@ -59,14 +59,14 @@ services:
     command: node ./build/index.js --host
     volumes:
       - ./frontend:/app
-    networks:
-      - streaming-network
     labels:
       - homepage.group=Hosted
       - homepage.name=Streaming Frontend
       - homepage.icon=nodejs.svg
       - homepage.href=https://sefa.fun
       - homepage.description=Dashboard for uploading/transcoding files to watch in VRC.
+    networks:
+      - default
   streaming_db:
     image: postgres
     container_name: db
@@ -81,33 +81,31 @@ services:
     ports:
       - '5432:5432'
     restart: always
-    networks:
-      - streaming-network
     labels:
       - homepage.group=Hosted
       - homepage.name=Streaming Database
       - homepage.icon=postgres.svg
       - homepage.description=Database for streaming dashboard
-  nginx:
-    image: nginx:latest
-    container_name: nginx
-    depends_on:
-      - client
-    volumes:
-      - ./nginx/conf/:/etc/nginx/conf.d/:ro # configs
-      - ./certbot/www/:/var/www/certbot/:ro # for certif renewals
-      - ./certbot/conf:/etc/letsencrypt:ro  # certificates
-    ports:
-      - "1443:443"
-      - "8080:80"
-    restart: always
     networks:
-      - streaming-network
-    labels:
-      - homepage.group=Hosted
-      - homepage.name=Nginx
-      - homepage.icon=nginx.svg
-      - homepage.description=Nginx
+      - default
+#  nginx:
+#    image: nginx:latest
+#    container_name: nginx
+#    depends_on:
+#      - client
+#    volumes:
+#      - ./nginx/conf/:/etc/nginx/conf.d/:ro # configs
+#      - ./certbot/www/:/var/www/certbot/:ro # for certif renewals
+#      - ./certbot/conf:/etc/letsencrypt:ro  # certificates
+#    ports:
+#      - "1443:443"
+#      - "8080:80"
+#    restart: always
+#    labels:
+#      - homepage.group=Hosted
+#      - homepage.name=Nginx
+#      - homepage.icon=nginx.svg
+#      - homepage.description=Nginx
   # certbot:
   #   image: certbot/certbot:latest
   #   volumes:
@@ -120,5 +118,5 @@ services:
   # command to renew:
   # docker-compose run --rm certbot renew
 networks:
-  streaming-network:
-    name: streaming_docker_network
+  default:
+    name: nginx

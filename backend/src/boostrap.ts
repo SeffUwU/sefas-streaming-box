@@ -31,11 +31,11 @@ export async function bootstrap(
       ...(!IS_DEV && {
         https: {
           cert: readFileSync(
-            `/etc/letsencrypt/live/sefa.fun/fullchain.pem`,
+            `/etc/letsencrypt/live/npm-1/fullchain.pem`,
             'utf-8',
           ),
           key: readFileSync(
-            `/etc/letsencrypt/live/sefa.fun/privkey.pem`,
+            `/etc/letsencrypt/live/npm-1/privkey.pem`,
             'utf-8',
           ),
           allowHTTP1: true,
@@ -44,6 +44,8 @@ export async function bootstrap(
       }),
     }),
   );
+
+  app.setGlobalPrefix('api');
 
   await app.register(
     fastifyCookie as any,

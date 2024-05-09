@@ -28,6 +28,7 @@ export class StreamingController {
     const options: any = {};
     const sanitizedFilePath = normalize(decodeURIComponent(request.url))
       .replace('/stream', '')
+      .replace('/api', '')
       .replace(/^(\.\.(\/|\\|$))+/, '')
       .replace(/\/..\//g, '/');
     const filePath = `${BASE_FOLDER}${sanitizedFilePath}`;
