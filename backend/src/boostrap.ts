@@ -31,11 +31,11 @@ export async function bootstrap(
       ...(!IS_DEV && {
         https: {
           cert: readFileSync(
-            `/etc/letsencrypt/live/npm-1/fullchain.pem`,
+            `/etc/letsencrypt/live/npm-3/fullchain.pem`,
             'utf-8',
           ),
           key: readFileSync(
-            `/etc/letsencrypt/live/npm-1/privkey.pem`,
+            `/etc/letsencrypt/live/npm-3/privkey.pem`,
             'utf-8',
           ),
           allowHTTP1: true,
