@@ -9,12 +9,22 @@
 	import { toast } from '@zerodevx/svelte-toast';
 	import MdDeleteForever from 'svelte-icons/md/MdDeleteForever.svelte';
 	import { TranscodedStatusEnum, UploadedVideoStatusEnum } from '../enums/enums';
+	import { watchedList } from '@/store/store';
+	import { get } from 'svelte/store';
 	export let onDeleteBtnFn: (id: string, name: string) => () => void;
 	export let data: UploadedVideo;
 	export let status: TranscodedStatusEnum = data.transcodedStatus;
 
 	let title = data.name;
+	let watched = !!get(watchedList)?.find((id) => id === data.id) || false;
 
+	$: {
+		if (watched) {
+			watchedList.set([...(get(watchedList) || []), data.id]);
+		} else {
+			watchedList.set([...(get(watchedList) || [])].filter((id) => id !== data.id));
+		}
+	}
 	const copyUrlFn = () => {
 		if (status === TranscodedStatusEnum.IN_PROGRESS) {
 			errorToast('Cannot copy video URL until video is finished transcoding.');
@@ -30,6 +40,7 @@
 		navigator.clipboard.writeText(
 			`${PUBLIC_API_URL}/stream/${data.user.handle}/${data.id}.${data.mimeType?.split('/').pop()}`
 		);
+		watched = true;
 	};
 
 	const addConvertQueue = async () => {
@@ -47,6 +58,13 @@
 </script>
 
 <div class="flex overflow-hidden">
+	<input
+		type="checkbox"
+		class="checkbox mt-5 mr-2"
+		checked={watched}
+		on:click={(e) => (watched = !watched)}
+	/>
+
 	<button
 		class="btn flex-1 mt-2 text-md md:text-xl text-left justify-start overflow-ellipsis line-clamp-1 whitespace-nowrap flex flex-nowrap no-animation"
 		on:click={copyUrlFn}

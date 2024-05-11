@@ -3,6 +3,26 @@
 </svelte:head>
 
 <h1 class="text-2xl">Releases</h1>
+<div class="bg-gray-700 rounded-md p-2 mt-4">
+	<p class="text-xl font-bold text-white">May 11, 2024</p>
+	<br />
+	<ul>
+		<li>- Fixed filters being sorted case sensitive</li>
+		<li>
+			- Added the front-end tracker. (Checkmark on the episodes you already watched) This does not
+			sync between browsers and is client only. The checkmark is set to true any time you click on
+			the link.
+		</li>
+		<li>
+			- Now using HTTP/2 for backend. This should improve stability and response times of
+			uploading/streaming.
+		</li>
+		<li>
+			- Queue manager for transcoding files now uses a separate thread, which should result in a
+			more successful transcoding service when there are multiple users transcoding.
+		</li>
+	</ul>
+</div>
 
 <div class="bg-gray-700 rounded-md p-2 mt-4">
 	<p class="text-xl font-bold text-white">February 04, 2024</p>

@@ -14,3 +14,8 @@ export const videoList: Writable<{ [key: string]: UploadedVideo[] } | null> = wr
 export const jwt = persist(writable<string | null>(null), createIndexedDBStorage(), 'jwt');
 export const userData = persistBrowserSession<TokenPayloadType | null>(writable(null), 'userData');
 export const transcodingQueueLength = writable(0);
+export const watchedList = persist(
+	writable<string[] | null>(null),
+	createIndexedDBStorage(),
+	'watched'
+);
