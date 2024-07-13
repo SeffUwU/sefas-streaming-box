@@ -22,7 +22,12 @@ export class FileService {
     private readonly configService: ConfigService,
     @InjectRepository(UploadedVideo)
     private readonly uploadedVideoRepository: Repository<UploadedVideo>,
-  ) {}
+  ) {
+    require('cachedfs').patchInPlace({
+      skipUnimplemented: true,
+      maxAge: 1000 * 60, // 60 seconds
+    });
+  }
 
   async getFilesTree(dir: string): Promise<ExtendedFile | BaseFile[]> {
     const publicFolder = this.configService.getOrThrow(
