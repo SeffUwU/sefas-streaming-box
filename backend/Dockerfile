@@ -1,4 +1,4 @@
-FROM node:20
+FROM node:18
 
 RUN apt-get -y update
 RUN apt-get -y upgrade
