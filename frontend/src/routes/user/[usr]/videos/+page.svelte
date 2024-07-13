@@ -61,10 +61,6 @@
 		}
 		selectedFiles = new Set(selectedFiles);
 	};
-
-	$: {
-		console.log(selectedFiles);
-	}
 </script>
 
 <svelte:head>
@@ -108,7 +104,7 @@
 				<div class="w-8 h-8">
 					<MdDeleteForever />
 				</div>
-				DELETE SELECTED FILES
+				DELETE SELECTED
 			</button>
 		</div>
 	</div>
