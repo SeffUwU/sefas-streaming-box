@@ -1,5 +1,5 @@
+import type { BaseFile, ExtendedFile } from '@/types';
 import { videoList } from '../store/store';
-import type { BaseFile, ExtendedFile } from '../types';
 import { APIClient } from './upstream';
 
 export async function getFileList() {

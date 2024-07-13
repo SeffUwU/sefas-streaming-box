@@ -15,7 +15,7 @@ export const jwt = persist(writable<string | null>(null), createIndexedDBStorage
 export const userData = persistBrowserSession<TokenPayloadType | null>(writable(null), 'userData');
 export const transcodingQueueLength = writable(0);
 export const watchedList = persist(
-	writable<string[] | null>(null),
+	writable<Set<string> | null>(null),
 	createIndexedDBStorage(),
-	'watched'
+	'watchedSet'
 );

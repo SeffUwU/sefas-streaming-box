@@ -7,22 +7,25 @@
 	import errorToast from '../toastHelpers/errorToast';
 	import type { UploadedVideo } from '../$types/types';
 	import { toast } from '@zerodevx/svelte-toast';
-	import MdDeleteForever from 'svelte-icons/md/MdDeleteForever.svelte';
 	import { TranscodedStatusEnum, UploadedVideoStatusEnum } from '../enums/enums';
 	import { watchedList } from '@/store/store';
 	import { get } from 'svelte/store';
-	export let onDeleteBtnFn: (id: string, name: string) => () => void;
+
+	export let onSelect: (id: string) => void;
 	export let data: UploadedVideo;
 	export let status: TranscodedStatusEnum = data.transcodedStatus;
+	export let selected: boolean = false;
 
 	let title = data.name;
-	let watched = !!get(watchedList)?.find((id) => id === data.id) || false;
+	let watched = !!get(watchedList)?.has?.(data.id) || false;
 
 	$: {
 		if (watched) {
-			watchedList.set([...(get(watchedList) || []), data.id]);
+			watchedList.set((get(watchedList) || new Set([data.id]))?.add?.(data.id));
 		} else {
-			watchedList.set([...(get(watchedList) || [])].filter((id) => id !== data.id));
+			const list = get(watchedList) ?? new Set();
+			list?.delete?.(data.id);
+			watchedList.set(list);
 		}
 	}
 	const copyUrlFn = () => {
@@ -61,24 +64,19 @@
 	<input
 		type="checkbox"
 		class="checkbox mt-5 mr-2"
-		checked={watched}
-		on:click={(e) => (watched = !watched)}
+		checked={selected}
+		on:click={() => onSelect(data.id)}
 	/>
 
 	<button
-		class="btn flex-1 mt-2 text-md md:text-xl text-left justify-start overflow-ellipsis line-clamp-1 whitespace-nowrap flex flex-nowrap no-animation"
+		class={'btn flex-1 mt-2 text-md md:text-xl text-left justify-start overflow-ellipsis line-clamp-1 whitespace-nowrap flex flex-nowrap no-animation rounded-l-none border-l-4' +
+			(watched ? ' bg-slate-700 hover:bg-slate-800 hover:border-slate-700' : '') +
+			` ${statusColorMap[status]}`}
 		on:click={copyUrlFn}
 	>
-		<div class={`p-1.5 ${statusColorMap[status]} border-2 border-gray-100 rounded-full `}></div>
+		<!-- <div class={`p-1.5  border-2 border-gray-100 rounded-full `}></div> -->
 		{title}
 	</button>
-	{#if data.transcodedStatus !== TranscodedStatusEnum.IN_PROGRESS}
-		<button
-			class="btn btn-bloc mt-2 ml-2 hover:text-red-400"
-			on:click={onDeleteBtnFn(data.id, data.name)}
-			><div class="w-8 h-8"><MdDeleteForever /></div>
-		</button>
-	{/if}
 	{#if data.transcodedStatus === TranscodedStatusEnum.NOT_TRANSCODED}
 		<button class="btn btn-bloc mt-2 ml-2" on:click={addConvertQueue}> CONVERT </button>
 	{/if}

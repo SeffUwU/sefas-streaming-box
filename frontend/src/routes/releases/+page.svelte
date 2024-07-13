@@ -4,6 +4,19 @@
 
 <h1 class="text-2xl">Releases</h1>
 <div class="bg-gray-700 rounded-md p-2 mt-4">
+	<p class="text-xl font-bold text-white">July 13, 2024</p>
+	<br />
+	<ul>
+		<li>
+			- Checkmark now functions as a video selection of delete candidates. Deletion is now done
+			through a dedicated "Delete selected" button.
+		</li>
+		<li>- Watched videos are now displayed as a different colored video in the list.</li>
+		<li>- Watched video tracker has received a refactor which improved performance.</li>
+	</ul>
+</div>
+
+<div class="bg-gray-700 rounded-md p-2 mt-4">
 	<p class="text-xl font-bold text-white">May 11, 2024</p>
 	<br />
 	<ul>

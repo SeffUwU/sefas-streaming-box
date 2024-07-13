@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { page } from '$app/stores';
+	import { toast } from '@zerodevx/svelte-toast';
 	import { getFileList } from '../../../../axios/getFileList';
 	import { APIClient } from '../../../../axios/upstream';
 	import ConfirmationModal from '../../../../components/ConfirmationModal.svelte';
@@ -10,6 +11,8 @@
 	import type { UploadedVideo } from '../../../../types/types.ts';
 	import _ from 'lodash';
 	import IoIosClose from 'svelte-icons/io/IoIosClose.svelte';
+	import MdDeleteForever from 'svelte-icons/md/MdDeleteForever.svelte';
+	import { get } from 'svelte/store';
 
 	const handle = $page.params.usr;
 
@@ -19,15 +22,13 @@
 		'name'
 	);
 
+	let selectedFiles = new Set<string>();
+
 	let filter = '';
-	let deleteCandidateId = '';
-	let deleteCandidateName = '';
 	let modalOpen = false;
 
-	const onModalOpen = (id: string, name: string) => () => {
+	const onModalOpen = () => {
 		{
-			deleteCandidateId = id;
-			deleteCandidateName = name;
 			modalOpen = true;
 		}
 	};
@@ -37,12 +38,33 @@
 	};
 
 	const onDelete = async () => {
-		await APIClient.delete(`files/${deleteCandidateId}`).catch((response) => {
-			errorToast('Error occurred during file removal.');
-		});
+		toast.push('Started deleting files. Page will reload when deletion is done');
+
+		for (const id of selectedFiles) {
+			await APIClient.delete(`files/${id}`).catch((response) => {
+				errorToast('Error occurred during file removal.');
+			});
+			const list = get(watchedList) ?? new Set<string>();
+			list?.delete(id);
+			watchedList.set(list);
+		}
+
 		getFileList();
 		modalOpen = false;
 	};
+
+	const onSelect = async (id: string) => {
+		if (selectedFiles.has(id)) {
+			selectedFiles.delete(id);
+		} else {
+			selectedFiles.add(id);
+		}
+		selectedFiles = new Set(selectedFiles);
+	};
+
+	$: {
+		console.log(selectedFiles);
+	}
 </script>
 
 <svelte:head>
@@ -51,7 +73,7 @@
 
 <ConfirmationModal
 	open={modalOpen}
-	message={`Delete "${deleteCandidateName}" ?`}
+	message={`Delete selected files ?`}
 	onAccept={onDelete}
 	onClose={onModalClose}
 />
@@ -78,14 +100,20 @@
 			<button
 				class="btn ml-4"
 				on:click={() => {
-					watchedList.set([]);
+					watchedList.set(new Set([]));
 					window.location.reload();
 				}}>CLEAR WATCHED</button
 			>
+			<button class="btn btn-bloc ml-2 hover:text-red-400" on:click={onModalOpen}>
+				<div class="w-8 h-8">
+					<MdDeleteForever />
+				</div>
+				DELETE SELECTED FILES
+			</button>
 		</div>
 	</div>
 </div>
 <UserLink href={`/`} title={'BACK'} />
 {#each filteredData || [] as vid (vid.id)}
-	<ListFile data={vid} onDeleteBtnFn={onModalOpen} />
+	<ListFile data={vid} {onSelect} selected={selectedFiles.has(vid.id)} />
 {/each}

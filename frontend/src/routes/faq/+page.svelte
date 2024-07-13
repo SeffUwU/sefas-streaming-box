@@ -40,7 +40,7 @@
 		<div
 			class={`p-1.5 ${
 				statusColorMap[TranscodedStatusEnum.NOT_TRANSCODED]
-			} border-2 border-gray-100 rounded-full p-2 mr-2`}
+			} border-l-4 border-gray-100 h-10 p-2 mr-2`}
 		></div>
 		<span>Not transcoded, and not guaranteed to be streamable on PC and Quest</span>
 	</li>
@@ -48,7 +48,7 @@
 		<div
 			class={`p-1.5 ${
 				statusColorMap[TranscodedStatusEnum.IN_PROGRESS]
-			} border-2 border-gray-100 rounded-full  p-2 mr-2`}
+			} border-l-4 border-gray-100 h-10  p-2 mr-2`}
 		></div>
 		Transcoding in progress. Big or poorly encoded files may take longer to transcode. Expect files of
 		1gb to be transcoded in 10-15 minutes. (May be longer if there are other people transcoding at the
@@ -58,7 +58,7 @@
 		<div
 			class={`p-1.5 ${
 				statusColorMap[TranscodedStatusEnum.TRANSCODED]
-			} border-2 border-gray-100 rounded-full  p-2 mr-2`}
+			} border-l-4 border-gray-100 h-10  p-2 mr-2`}
 		></div>
 		Transcoded. Video is expected to work on PC and Quest. (If not, the sent file may be corrupted. Try
 		uploading a different file, or report)
@@ -67,7 +67,7 @@
 		<div
 			class={`p-1.5 ${
 				statusColorMap[TranscodedStatusEnum.ERROR]
-			} border-2 border-gray-100 rounded-full  p-2 mr-2`}
+			} border-l-4 border-gray-100 h-10  p-2 mr-2`}
 		></div>
 		Transcoding failed for this video. This may happen due to incorrectly encoded or corrupted file.
 		For more information about the error contact Me.
