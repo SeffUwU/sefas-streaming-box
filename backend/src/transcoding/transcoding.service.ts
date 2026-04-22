@@ -111,11 +111,11 @@ export class TranscodingService {
       );
       ffmpegCommand
         .input(resolvedPathWithExt + '.temp')
-        .videoCodec('libx264')
+        .videoCodec('libx265')
         .addOptions([
           '-movflags faststart',
-          '-profile:v baseline',
-          '-crf 23',
+          '-tag:v hvc1',
+          '-crf 28',
           '-preset veryfast',
           '-c:a aac',
           '-threads 0',
