@@ -35,7 +35,7 @@
 	"dependencies": {
 		"@macfja/svelte-persistent-store": "^2.4.1",
 		"@zerodevx/svelte-toast": "^0.9.5",
-		"axios": "^1.6.3",
+		"axios": "^1.12.0",
 		"esbuild": "^0.19.11",
 		"lodash": "^4.17.21",
 		"sirv": "^2.0.4",
